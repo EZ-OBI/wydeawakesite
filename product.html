@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wydeawake</title>
+<meta name="description" content="A Wydeawake piece: photos, sizes and price.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.4-4.5-8.9-9.3C2.1 7.3 4.4 4.6 7.4 4.6c1.9 0 3.4 1 4.6 2.6 1.2-1.6 2.7-2.6 4.6-2.6 3 0 5.3 2.7 4.3 6.1C19.4 15.5 12 20 12 20z"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3.6 20.4l1.2-4.1a8.6 8.6 0 1 1 3.3 3z"/><path d="M9.2 8.3c-.3 3.4 3 6.8 6.5 6.6l.9-1.5-2-1-1 .9a5 5 0 0 1-2.9-2.9l.9-1-1-2z"/></symbol>
+    <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6"/></symbol>
+    <symbol id="i-tt" viewBox="0 0 24 24"><path d="M14.6 2.6v12.2a4.6 4.6 0 1 1-4.6-4.6"/><path d="M14.6 2.6c.5 3.1 2.8 5.1 6 5.3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M4.5 4h4.2l10.8 16h-4.2z"/><path d="M19.4 4l-6.3 7.2M4.6 20l6.3-7.2"/></symbol>
+  </svg>
+
+  <header class="head" data-head>
+    <div class="wrap head-row">
+      <button class="tool menu-btn" type="button" aria-label="Menu" aria-expanded="false" data-menu><svg class="icon"><use href="#i-menu"/></svg></button>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <a class="logo" href="index.html" aria-label="Wydeawake, home"><img src="images/logo-crest.png" alt="" width="249" height="300"></a>
+      <div class="tools">
+        <button class="tool" type="button" aria-label="Search" aria-expanded="false" data-search-open><svg class="icon"><use href="#i-search"/></svg></button>
+        <div class="bag-wrap">
+          <a class="tool" href="cart.html" aria-label="Cart" data-bag-link><svg class="icon bag-w" viewBox="0 0 48 48" aria-hidden="true"><path class="bag-handle" d="M16.9 12C16.9 3.8 31.1 3.8 31.1 12"/><path class="bag-body" d="M6.6 14.6Q6.6 12 9.2 12H38.8Q41.4 12 41.4 14.6V21.4C43 22.6 43.9 24.6 43.9 27C43.9 29.3 42.9 30.9 40.6 31L39.6 41Q39.4 42.8 37.6 42.8H26.2L24 37L21.8 42.8H10.4Q8.6 42.8 8.4 41L7.4 31C5.1 30.9 4.1 29.3 4.1 27C4.1 24.6 5 22.6 6.6 21.4Z"/><path class="bag-line" d="M7.4 31Q24 40.2 40.6 31 M16.9 12L17.5 19.2M31.1 12L30.5 19.2"/><g class="bag-eye"><path d="M7.5 27C13.5 18.6 34.5 18.6 40.5 27C34.5 35.4 13.5 35.4 7.5 27Z"/><path class="bag-glint" d="M24.00 22.00Q24.34 26.17 26.33 24.67Q24.83 26.66 28.60 27.00Q24.83 27.34 26.33 29.33Q24.34 27.83 24.00 32.00Q23.66 27.83 21.67 29.33Q23.17 27.34 19.40 27.00Q23.17 26.66 21.67 24.67Q23.66 26.17 24.00 22.00Z M10.6 27L13.9 24.6V29.4Z M37.4 27L34.1 24.6V29.4Z"/></g></svg><b data-bag-count>0</b></a>
+          <div class="bag-pop" id="bag-pop" aria-label="Your cart" data-bag-pop data-cart-root hidden>
+            <div class="bag-pop-head"><b>Your cart</b><button class="x" type="button" aria-label="Close cart" data-bag-close>×</button></div>
+            <p class="bag-empty" data-cart-empty>Your cart is empty. Tap “Add to cart” on anything you like.</p>
+            <div data-cart-full hidden>
+              <ul class="lines" data-cart-lines></ul>
+              <dl class="bag-sum">
+                <dt>Items</dt><dd data-cart-items>0</dd>
+                <dt class="total">Total</dt><dd class="total" data-cart-total>₦0</dd>
+              </dl>
+              <div class="bag-pop-btns"><a class="btn btn-line" href="cart.html">View cart</a><a class="btn" href="checkout.html">Checkout</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="search" role="search" data-search hidden>
+    <div class="wrap">
+      <form class="search-row">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <label class="sr" for="q">Search the shop</label>
+        <input id="q" type="search" name="q" placeholder="Search tees, polos, sleeveless…" autocomplete="off">
+        <button class="x" type="button" aria-label="Close search" data-search-close>×</button>
+      </form>
+      <div class="search-results" data-results aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="scrim" data-scrim hidden></div>
+
+  <main>
+    <section aria-label="This piece">
+      <div class="wrap pd" data-product></div>
+    </section>
+  </main>
+
+  <section class="contact-row" id="contact" aria-label="Contact us">
+    <div class="wrap cr-in">
+      <ul class="cr-list">
+        <li><a class="cr-way" href="https://wa.me/2347064412470" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg class="icon"><use href="#i-wa"/></svg></a></li>
+        <li><a class="cr-way" href="https://www.instagram.com/wydeawakeinc/" target="_blank" rel="noopener" aria-label="Instagram, @wydeawakeinc" title="Instagram"><svg class="icon"><use href="#i-ig"/></svg></a></li>
+        <li><a class="cr-way" href="https://x.com/wydeawakeinc" target="_blank" rel="noopener" aria-label="X, @wydeawakeinc" title="X"><svg class="icon"><use href="#i-x"/></svg></a></li>
+        <li><a class="cr-way" href="https://www.tiktok.com/@wyde.awake_" target="_blank" rel="noopener" aria-label="TikTok, @wyde.awake_" title="TikTok"><svg class="icon"><use href="#i-tt"/></svg></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-in">
+        <a class="foot-logo" href="index.html" aria-label="Wydeawake, home"><img src="images/logo-wordmark.png" alt="" width="799" height="234"></a>
+        <a class="wish-btn" href="cart.html#saved" data-wish-link aria-label="Wishlist"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></a>
+      </div>
+      <p class="foot-end">© <span data-year>2026</span> Wydeawake</p>
+    </div>
+  </footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

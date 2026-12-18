@@ -1,0 +1,8 @@
+# work folders (photos, edits, exports): kept on this computer only
+out/
+final/
+src/
+# added by a VS Code extension, not part of the site
+.github/modernize/
+node_modules/
+.env

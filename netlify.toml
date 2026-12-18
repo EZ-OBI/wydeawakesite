@@ -1,0 +1,27 @@
+# Wydeawake on Netlify: the pages are served as they are; netlify/functions holds the payment check.
+# Deploy with the Netlify CLI or a linked GitHub repo (drag-and-drop deploys don't include the functions).
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# these files are for the owner and the server, not for shoppers
+[[redirects]]
+  from = "/netlify/*"
+  to = "/not-found"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/OWNER-GUIDE.md"
+  to = "/not-found"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/not-found"
+  status = 404
+  force = true
