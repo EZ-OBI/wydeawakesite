@@ -5,7 +5,6 @@
  price  selling price in naira (the owner's real prices, set 2026-12-16)
  img    main photo, 800 x 1000 (4:5), in images/products/
  img2   second photo (optional): it fades in when the pointer rests on the piece
- tone, tone2   "dark" when the top-right corner of img / img2 is dark, so the heart there turns white (black otherwise)
  more   extra photos for the piece's own page, e.g. ["images/products/dont-snooze-tee-3.jpg"]; the page shows
         4 small photos under the big one (img, img2, then these)
  guide  which size chart in SIZE_GUIDES the piece uses, e.g. "royal-polo"; its sizes become the size boxes.
@@ -13,7 +12,7 @@
  sizes  sizes to choose from (overrides the chart's sizes); [] = no sizes (e.g. stickers): no size boxes at all
  cycle  true: on the home and shop grids, resting the pointer on it shows every photo in turn, 3 seconds each
  page   its own page in place of product.html (the sticker pack uses stickers.html)
- details  bullet points on the piece's page, e.g. ["Screen printed", "100% cotton", "Boxy fit"]
+ details  bullet points on the piece's page, e.g. ["Screen printed", "100% cotton", "Boxy fit"]; leave it out and nothing shows
 */
 const SIZES = ["S", "M", "L", "XL"];   // PLACEHOLDER sizes: put in the real ones
 // size charts (from the brand's size guide images), in inches. "Round" = measured all the way around
@@ -48,7 +47,7 @@ const SIZE_GUIDES = {
 };
 const PRODUCTS = [
   { id: "see-no-evil-longsleeve", name: "See no evil longsleeve", price: 39000,
-    img: "images/products/see-no-evil-longsleeve-1.jpg", img2: "images/products/see-no-evil-longsleeve-2.jpg", tone2: "dark",
+    img: "images/products/see-no-evil-longsleeve-1.jpg", img2: "images/products/see-no-evil-longsleeve-2.jpg",
     more: ["images/products/see-no-evil-longsleeve-3.jpg", "images/products/see-no-evil-longsleeve-4.jpg"] },
   { id: "regal-bloom-polo-black", name: "Regal bloom polo (black)", price: 40000, guide: "royal-polo",
     img: "images/products/regal-bloom-polo-black-1.jpg", img2: "images/products/regal-bloom-polo-black-2.jpg",
@@ -65,17 +64,20 @@ const PRODUCTS = [
   { id: "membaz-only-sleeveless", name: "Membaz only sleeveless", price: 30000,
     img: "images/products/membaz-only-sleeveless-1.jpg", img2: "images/products/membaz-only-sleeveless-2.jpg",
     more: ["images/products/membaz-only-sleeveless-3.jpg", "images/products/membaz-only-sleeveless-4.jpg"] },
-  { id: "2swag4ever-sleeveless", name: "2swag4ever sleeveless", price: 25000,
+  { id: "2swag4ever-sleeveless", name: '"2swag4ever" sleeveless', price: 25000,
     img: "images/products/2swag4ever-sleeveless-1.jpg" },
   { id: "are-you-awake-tee", name: "Are you awake tee", price: 25000,
-    img: "images/products/are-you-awake-tee-1.jpg", img2: "images/products/are-you-awake-tee-2.jpg",
+    img: "images/products/are-you-awake-tee-2.jpg", img2: "images/products/are-you-awake-tee-1.jpg",
     more: ["images/products/are-you-awake-tee-3.jpg", "images/products/are-you-awake-tee-4.jpg"] },
-  { id: "wydeawake-flag-tee", name: "Wydeawake flag tee", price: 27000,
-    img: "images/products/wydeawake-flag-tee-1.jpg", img2: "images/products/wydeawake-flag-tee-2.jpg", tone2: "dark",
+  { id: "wydeawake-flag-tee", name: '"Rep the flag" tee', price: 27000,
+    img: "images/products/wydeawake-flag-tee-1.jpg", img2: "images/products/wydeawake-flag-tee-2.jpg",
     more: ["images/products/wydeawake-flag-tee-3.jpg", "images/products/wydeawake-flag-tee-4.jpg"] },
   { id: "2-in-1-tee", name: "2-in-1 tee", price: 33000,
     img: "images/products/2-in-1-tee-1.jpg", img2: "images/products/2-in-1-tee-2.jpg",
     more: ["images/products/2-in-1-tee-3.jpg", "images/products/2-in-1-tee-4.jpg"] },
+  { id: "jersey", name: "Jersey", price: 27000,
+    img: "images/products/jersey-1.jpg", img2: "images/products/jersey-2.jpg",
+    more: ["images/products/jersey-3.jpg", "images/products/jersey-4.jpg"] },
   { id: "wyde-x-pollo-sticker-pack", name: "Wyde x Pollo sticker pack", price: 9000, sizes: [], page: "stickers.html", cycle: true, at: [226, 280, 493, 613],
     img: "images/products/sticker-pack-1.jpg", img2: "images/products/sticker-pack-2.jpg",
     more: ["images/products/sticker-pack-3.jpg", "images/products/sticker-pack-4.jpg", "images/products/sticker-pack-5.jpg", "images/products/sticker-pack-6.jpg"],

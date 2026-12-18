@@ -77,14 +77,10 @@ const VERIFY_URL = "/api/verify-payment";
   };
   addEventListener("storage", (e) => { if (e.key === KEY) { bag = load(); showCount(); renderCart(); } });   // another tab changed it
 
-  // ---------- the wishlist (liked items, kept in this browser too) ----------
-  const WKEY = "wydeawake-wishlist";
-  let wish = (() => { try { return new Set((JSON.parse(localStorage.getItem(WKEY)) || []).filter((id) => byId.has(id))); } catch { return new Set(); } })();
-  const saveWish = () => { try { localStorage.setItem(WKEY, JSON.stringify([...wish])); } catch {} };
+  try { localStorage.removeItem("wydeawake-wishlist"); } catch {}   // the old wishlist is gone (the cart does that job)
 
   // ---------- clothing cards ----------
   const pic = (p, label = "Photo") => p.img ? `<img src="${esc(p.img)}" alt="">` : `<span>${label}</span>`;
-  const heart = (p) => `<button class="like" type="button" data-like="${p.id}" aria-pressed="${wish.has(p.id)}" aria-label="Add ${esc(p.name)} to wishlist"><svg class="icon"><use href="#i-heart"/></svg></button>`;
   const priceHtml = (p) => `<p class="price"><strong>${naira(p.price)}</strong></p>`;
   // the photo frame: the second photo (img2) sits on top, hidden, and fades in when the pointer rests on the piece
   const photo = (src) => `<img src="${esc(src)}" alt="" width="800" height="1000" loading="lazy" decoding="async">`;
@@ -93,14 +89,11 @@ const VERIFY_URL = "/api/verify-payment";
     : p.img
     ? `<div class="shots${p.img2 ? " has-2" : ""}">${photo(p.img)}${p.img2 ? photo(p.img2) : ""}</div>`
     : `<div class="shots ph" role="img" aria-label="Photo to come"><span>Photo</span></div>`;
-  // the heart sits on the photo with no backing: white on a dark photo, black on a light one
-  // (tone / tone2 in products.js); --on-1 is for the first photo, --on-2 for the one shown on hover
-  const onPhoto = (tone, n) => (tone === "dark" ? `--on-${n}: #fff; --glow-${n}: rgba(0, 0, 0, .55)` : `--on-${n}: #111; --glow-${n}: rgba(255, 255, 255, .7)`);
   const pageOf = (p) => p.page || `product.html?id=${encodeURIComponent(p.id)}`;
+  // each piece: its photo, then its name and price underneath in small capitals
   const card = (p) => `
-    <li class="item" style="${onPhoto(p.tone, 1)}; ${onPhoto(p.img2 ? p.tone2 : p.tone, 2)}">
-      <a class="shots-link" href="${pageOf(p)}" aria-label="${esc(p.name)}">${shots(p)}</a>
-      ${heart(p)}
+    <li class="item">
+      <a class="shots-link" href="${pageOf(p)}">${shots(p)}<span class="item-cap"><span class="item-name">${esc(p.name)}</span><span class="item-price">${naira(p.price)}</span></span></a>
     </li>`;
   const matches = (q) => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -151,7 +144,7 @@ const VERIFY_URL = "/api/verify-payment";
 
   // ---------- one piece's own page: product.html?id=... ----------
   // a photo collage (one big photo, three smaller ones beside it; click a small one to swap it into the big spot),
-  // then a big bold name, price, square size boxes with a size guide, quantity, Add to cart, wishlist and details.
+  // then a big bold name, price, square size boxes with a size guide, quantity, Add to cart and details.
   // Photos: img, img2 and more[] in products.js; empty spots show "Photo n" boxes until more photos come
   const pd = $("[data-product]");
   if (pd) {
@@ -205,8 +198,7 @@ const VERIFY_URL = "/api/verify-payment";
             <button class="btn pd-add buy-now" type="submit" value="buy">Buy now</button>
             <p class="pd-msg" data-pd-msg role="status"></p>
           </form>
-          <button class="pd-wish" type="button" data-like="${p.id}" aria-pressed="${wish.has(p.id)}"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span>Add to wishlist</span></button>
-          <ul class="pd-details">${(p.details || ["[Fabric and weight]", "[How it is printed]", "[Fit and care]"]).map((d) => `<li>${esc(d)}</li>`).join("")}</ul>
+          ${p.details && p.details.length ? `<ul class="pd-details">${p.details.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
         </div>
         ${guide}`;
       const form = $("[data-pd-form]", pd), qty = form.elements.qty, msg = $("[data-pd-msg]", pd);
@@ -393,13 +385,6 @@ const VERIFY_URL = "/api/verify-payment";
       location.href = "checkout.html";
     });
   }
-
-  document.addEventListener("click", (e) => {
-    const like = e.target.closest("[data-like]");
-    if (like) { toggleWish(like.dataset.like); return; }
-    const wr = e.target.closest("[data-wish-remove]");
-    if (wr) { toggleWish(wr.dataset.wishRemove); return; }
-  });
 
   // ---------- search bar: drops down over the top of the screen ----------
   const search = $("[data-search]"), scrim = $("[data-scrim]");
@@ -704,45 +689,6 @@ const VERIFY_URL = "/api/verify-payment";
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) { closeBag(true); bagLink.focus(); } });
   }
   renderCart();
-
-  // ---------- wishlist: hearts on items, the footer link, and "Saved for later" on the cart page ----------
-  function renderWish(bump) {
-    $$("[data-wish-link]").forEach((a) => {
-      a.classList.toggle("has", wish.size > 0);   // the footer heart fills in once something is saved
-      a.setAttribute("aria-label", `Wishlist, ${wish.size} item${wish.size === 1 ? "" : "s"}`);
-      if (bump) { a.classList.remove("bump"); void a.offsetWidth; a.classList.add("bump"); }
-    });
-    $$("[data-like]").forEach((b) => {
-      const on = wish.has(b.dataset.like), name = byId.get(b.dataset.like).name;
-      b.setAttribute("aria-pressed", String(on));
-      if (b.classList.contains("pd-wish")) { $("span", b).textContent = on ? "In your wishlist" : "Add to wishlist"; return; }
-      b.setAttribute("aria-label", on ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`);
-    });
-    const list = $("[data-wish-lines]");
-    if (!list) return;
-    $("[data-wish-empty]").hidden = wish.size > 0;
-    list.innerHTML = [...wish].map((id) => byId.get(id)).map((p) => `
-      <li class="line">
-        <div class="ph" aria-hidden="true">${pic(p)}</div>
-        <div class="line-info">
-          <b>${esc(p.name)}</b>
-          ${priceHtml(p)}
-          <a class="add" href="${pageOf(p)}">${p.sizes && !p.sizes.length ? "View" : "Choose size"}</a>
-        </div>
-        <div class="line-end">
-          <button class="remove" type="button" data-wish-remove="${p.id}" aria-label="Remove ${esc(p.name)} from wishlist">×</button>
-        </div>
-      </li>`).join("");
-  }
-  function toggleWish(id) {
-    const on = !wish.has(id);
-    if (on) wish.add(id); else wish.delete(id);
-    saveWish(); renderWish(on);
-    if (on) $$(`[data-like="${id}"]`).forEach((b) => { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); });
-    toast(on ? `Added to wishlist: ${byId.get(id).name}` : "Removed from wishlist");
-  }
-  addEventListener("storage", (e) => { if (e.key === WKEY) { try { wish = new Set(JSON.parse(e.newValue) || []); } catch {} renderWish(); } });
-  renderWish();
 
   // ---------- contact form: name, email, message, sent to the owner ----------
   const form = $("[data-contact]");
