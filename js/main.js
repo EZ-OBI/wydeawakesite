@@ -153,7 +153,7 @@ const VERIFY_URL = "/api/verify-payment";
     else if (!p) {
       pd.innerHTML = `<div class="pd-missing"><h1>Piece not found</h1><p>It may have moved. <a href="shop.html">See everything in the shop</a></p></div>`;
     } else {
-      document.title = `${p.name} · WYDEAWAKE.`;
+      document.title = `${p.name} · WYDE AWAKE`;
       const photos = [p.img, p.img2, ...(p.more || [])].filter(Boolean);
       const chart = SIZE_GUIDES[p.guide];                          // no chart: no "Size guide" link
       const sizes = p.sizes || chart?.sizes || SIZES;
