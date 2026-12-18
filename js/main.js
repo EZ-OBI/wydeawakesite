@@ -15,10 +15,11 @@ const OWNER_EMAIL = "hello@wydeawake.com";   // [placeholder: the client's real 
                         NEVER put the SECRET key (sk_...) in this file or any page: it belongs only in the host's settings.
    VERIFY_URL           the payment check on the server (netlify/functions/verify-payment.mjs). It asks Paystack whether the
                         payment went through and whether the amount matches the real prices in js/products.js.
-                        Until the site is on Netlify with the secret key set (see OWNER-GUIDE.md) the check is skipped.
+                        Until the site is on Netlify with the secret key set (see OWNER-GUIDE.md) the check can't run:
+                        the shopper is then told the order is in and the payment is being confirmed.
    Delivery fees are in js/products.js (DELIVERY_FEES), next to the prices. */
 const PAYSTACK_PUBLIC_KEY = "";
-const VERIFY_URL = "/.netlify/functions/verify-payment";
+const VERIFY_URL = "/api/verify-payment";
 
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -263,8 +264,8 @@ const VERIFY_URL = "/.netlify/functions/verify-payment";
     };
     sk.innerHTML = `
       <div class="wrap sk-in">
-        <h1 class="sk-title">${esc(pack.name)}</h1>
-        <div class="sk-stage" data-stage>
+        <h1 class="sk-title sk-rise">${esc(pack.name)}</h1>
+        <div class="sk-stage sk-rise" data-stage>
           <div class="sk-scene" role="img" aria-label="The Wyde x Pollo sticker pack: its five stickers come out of the pack" data-scene>
             ${STICKERS.map((s) => `<img class="sk-fly" src="${s.art}" alt="" data-fly="${s.id}" style="left: ${pct(s.fly[0] - s.fly[2] / 2)}; top: ${pct(s.fly[1])}; width: ${pct(s.fly[2])}; --turn: ${s.fly[3]}deg">`).join("")}
             <img class="sk-bag" src="images/stickers/bag-empty.webp" alt="" data-fly="${pack.id}" style="left: ${pct(BAG[0] - BAG[2] / 2)}; top: ${pct(BAG[1])}; width: ${pct(BAG[2])}">
@@ -272,7 +273,7 @@ const VERIFY_URL = "/.netlify/functions/verify-payment";
           </div>
           ${[pack, ...STICKERS].map(spot).join("")}
         </div>
-        <form class="sk-all" data-sk-all novalidate>
+        <form class="sk-all sk-rise" data-sk-all novalidate>
           <p class="sk-all-name"><b>All ${STICKERS.length} stickers</b><span>${naira(pack.price)} a pack</span></p>
           ${stepper("sk-all-qty", "How many packs")}
           <button class="sk-buy-all" type="submit">Buy all</button>
@@ -337,10 +338,21 @@ const VERIFY_URL = "/.netlify/functions/verify-payment";
       runs.push($("[data-bag-full]", scene).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 580, easing: "ease-in-out", fill: "both" }));
       Promise.all(runs.map((r) => r.finished)).then(ready, ready);
     };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) ready();
+    // the page opens like the home and shop grids: the title, the pack and "Buy all" fade in and float up in turn,
+    // then the stickers fly out once the pack has nearly risen into place
+    const rise = () => $$(".sk-rise", sk).forEach((el, i) => {
+      el.style.setProperty("--d", i * 110 + "ms");
+      el.classList.add("in");
+      el.addEventListener("transitionend", function done(e) {
+        if (e.target !== el || e.propertyName !== "opacity") return;
+        el.removeEventListener("transitionend", done); el.classList.remove("sk-rise", "in"); el.style.removeProperty("--d");
+      });
+    });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { $$(".sk-rise", sk).forEach((el) => el.classList.remove("sk-rise")); ready(); }
     else {
-      // every picture loaded and unpacked before it starts, so it never stalls halfway
-      Promise.all($$("img", scene).map((img) => img.decode().catch(() => {}))).then(play);
+      // every picture loaded and unpacked before it starts, so it never stalls halfway (a slow one holds things up 2.5 s at most)
+      Promise.race([Promise.all($$("img", scene).map((img) => img.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 2500))])
+        .then(() => requestAnimationFrame(() => { rise(); setTimeout(play, 450); }));
     }
     const openPop = (id) => {
       picked = byId.get(id);
@@ -550,7 +562,8 @@ const VERIFY_URL = "/.netlify/functions/verify-payment";
     };   // an old warning goes once they start fixing things
     coForm.addEventListener("input", fresh); coForm.addEventListener("change", fresh);
 
-    const finish = (ref, d) => {
+    // paid: "yes" (the server confirmed it), "unknown" (the check couldn't run), or undefined (wireframe, no payment)
+    const finish = (ref, d, paid) => {
       orderDone = true;
       bag.clear(); save(); showCount(); renderCart();
       coForm.hidden = true;
@@ -561,18 +574,29 @@ const VERIFY_URL = "/.netlify/functions/verify-payment";
         ? "We'll message you on " + d.phone + " when it's ready to pick up."
         : `We'll deliver to ${d.where}, and call ${d.phone} before we arrive.`;
       $("[data-done-test]", co).hidden = !!PAYSTACK_PUBLIC_KEY;
+      $("[data-done-pending]", co).hidden = paid !== "unknown";   // not confirmed yet: say so, don't claim it
       $("[data-co-done]", co).hidden = false;
       scrollTo(0, 0); $("[data-co-done]", co).focus({ preventScroll: true });
     };
-    // asks the server whether Paystack really took the full, real price. If the check isn't set up yet (or can't be
-    // reached) the order goes through as before, and the owner checks it in the Paystack dashboard.
+    // asks the server whether Paystack really took the full, real price: "yes", "no", or "unknown" when the check isn't
+    // set up yet or can't be reached. "unknown" still shows the order as placed (Paystack has the payment either way),
+    // but says the payment is still being confirmed; the owner confirms it in the Paystack dashboard.
     const confirmPaid = async (ref) => {
-      if (!VERIFY_URL) return true;
+      if (!VERIFY_URL) return "unknown";
       try {
         const r = await fetch(`${VERIFY_URL}?reference=${encodeURIComponent(ref)}`, { headers: { Accept: "application/json" } });
-        if (!r.ok) return true;
-        return (await r.json()).ok === true;
-      } catch { return true; }
+        if (r.headers.get("Content-Type")?.includes("application/json")) {
+          const a = await r.json();
+          if (a.ok === true) return "yes";
+          if (["unpaid", "mismatch", "bad-order", "address-state"].includes(a.reason)) return "no";
+        }
+        return "unknown";
+      } catch { return "unknown"; }
+    };
+    // an order number Paystack hasn't seen before: WA- and 8 random letters and numbers (no 0/O or 1/I, which look alike)
+    const newRef = () => {
+      const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", n = crypto.getRandomValues(new Uint8Array(8));
+      return "WA-" + [...n].map((b) => abc[b % abc.length]).join("");
     };
     const loadPaystack = () => window.PaystackPop ? Promise.resolve() : new Promise((ok, fail) => {
       const s = document.createElement("script");
@@ -615,7 +639,7 @@ const VERIFY_URL = "/.netlify/functions/verify-payment";
         if (f.remember.checked) localStorage.setItem(DKEY, JSON.stringify(Object.fromEntries(KEEP.map((k) => [k, k === "state" ? f.state.value : v(k)]))));
         else localStorage.removeItem(DKEY);
       } catch {}
-      const ref = "WA-" + Date.now().toString(36).toUpperCase().slice(-6);
+      const ref = newRef();
       if (!PAYSTACK_PUBLIC_KEY) return finish(ref, d);   // wireframe: no payment yet
 
       const btn = $("[data-co-pay]", co);
@@ -641,10 +665,10 @@ const VERIFY_URL = "/.netlify/functions/verify-payment";
         },
         callback: () => {
           say("Confirming your payment…");
-          confirmPaid(ref).then((ok) => {
+          confirmPaid(ref).then((paid) => {
             btn.disabled = false;
-            if (ok) finish(ref, d);
-            else say(`We couldn't confirm this payment. Please contact us with your order number ${ref}.`);
+            if (paid === "no") say(`We couldn't confirm this payment. Please contact us with your order number ${ref}.`);
+            else finish(ref, d, paid);
           });
         },
         onClose: () => { btn.disabled = false; say("Payment closed. Your order is still here when you're ready."); },
@@ -764,12 +788,12 @@ const VERIFY_URL = "/.netlify/functions/verify-payment";
       if (e.target !== el || e.propertyName !== "opacity") return;
       el.removeEventListener("transitionend", done); el.classList.remove("enter", "in"); el.style.removeProperty("--d");
     });
+    // the large picture starts hidden (css) and fades in every time, also when the browser already has it saved
     const heroImg = $(".hero .slide.is-on");
     let heroReady = Promise.resolve();
-    if (heroImg && !heroImg.complete) {
-      heroImg.classList.add("enter");
+    if (heroImg) {
       heroReady = upTo(2500, loaded(heroImg).then(() => heroImg.decode?.().catch(() => {})))
-        .then(() => { heroImg.classList.add("in"); settle(heroImg); });
+        .then(() => new Promise((r) => requestAnimationFrame(() => { $$(".hero .slide").forEach((s) => s.classList.add("shown")); r(); })));
     }
     const items = $$(".grid .item");
     const io = new IntersectionObserver((list) => {

@@ -1,11 +1,25 @@
 # Wydeawake on Netlify: the pages are served as they are; netlify/functions holds the payment check.
-# Deploy with the Netlify CLI or a linked GitHub repo (drag-and-drop deploys don't include the functions).
+# Netlify deploys it from the GitHub repo (EZ-OBI/wydeawakesite, branch main): every push to main publishes a new
+# version. On the free plan each published version costs 15 of the month's 300 credits, so push changes in batches.
+# (The Netlify CLI works too; drag-and-drop deploys don't include the functions.)
 [build]
   publish = "."
   functions = "netlify/functions"
 
 [functions]
   node_bundler = "esbuild"
+
+# safety rules sent with every page. Each page's own meta tag already limits what can run on it, but only these
+# can stop other websites from showing the shop inside a frame (to trick shoppers into clicking)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000"
 
 # these files are for the owner and the server, not for shoppers
 [[redirects]]

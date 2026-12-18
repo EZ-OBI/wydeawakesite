@@ -55,6 +55,8 @@ section, footer { position: relative; }
 .head { position: sticky; z-index: 50; top: 0; background: #fff; transition: box-shadow .25s; }
 .head.is-scrolled { box-shadow: 0 1px 0 var(--line); }
 .head-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 20px; height: 96px; }
+/* the header runs nearly edge to edge (like moyinarchvs.com): links near the left edge, icons near the right, logo centred */
+.head > .head-row { max-width: none; padding: 0 clamp(18px, 2.6vw, 48px); }
 .nav { display: flex; gap: 30px; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; }
 .nav a { text-decoration: none; color: var(--ink-2); text-underline-offset: 6px; }
 .nav a:hover { color: var(--ink); text-decoration: underline; }
@@ -62,7 +64,7 @@ section, footer { position: relative; }
 .logo { --logo-h: 76px; display: grid; place-items: center; text-decoration: none; }   /* the crest badge, centred in the header */
 .logo > span { font-size: 12px; }
 .logo img { display: block; width: auto; height: var(--logo-h); transition: opacity .3s; }
-.tools { justify-self: end; display: flex; gap: 6px; }
+.tools { justify-self: end; display: flex; gap: 14px; }
 .tool { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: none; text-decoration: none; cursor: pointer; }
 .tool[aria-current="page"]::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 24px; height: 1px; margin-left: -12px; background: var(--ink); }
 /* cart count: a small subscript number joined to the W's right foot */
@@ -608,8 +610,17 @@ a.add { display: inline-flex; align-items: center; text-decoration: none; }
 }
 
 /* ---------- entrance (js/main.js adds .enter, then .in once the photos are ready) ---------- */
-.slide.is-on.enter { opacity: 0; transform: scale(1.03); transition: none; }
-.slide.is-on.enter.in { opacity: 1; transform: scale(1); transition: opacity 1.3s cubic-bezier(.4, 0, .2, 1), transform 2.2s cubic-bezier(.2, .6, .3, 1); }
+/* the large picture: hidden from the first moment, then faded in by js/main.js (adds .shown once the photo is ready).
+   If the script never runs it shows by itself after 4 s; with "reduce motion" it simply shows. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .slide.is-on:not(.shown) { opacity: 0; transform: scale(1.03); transition: none; animation: hero-show 0s 4s forwards; }
+  .hero .slide.is-on.shown { transition: opacity 1.3s cubic-bezier(.4, 0, .2, 1), transform 2.2s cubic-bezier(.2, .6, .3, 1); }
+}
+@keyframes hero-show { to { opacity: 1; transform: none; } }
 .item.enter { opacity: 0; transform: translateY(34px); }
 .item.enter.in { opacity: 1; transform: none;
+  transition: opacity .9s cubic-bezier(.25, .6, .3, 1) var(--d, 0ms), transform 1.15s cubic-bezier(.2, .75, .25, 1) var(--d, 0ms); }
+/* the sticker page opens the same way (title, pack, "Buy all" in turn) */
+.sk-rise { opacity: 0; transform: translateY(34px); }
+.sk-rise.in { opacity: 1; transform: none;
   transition: opacity .9s cubic-bezier(.25, .6, .3, 1) var(--d, 0ms), transform 1.15s cubic-bezier(.2, .75, .25, 1) var(--d, 0ms); }

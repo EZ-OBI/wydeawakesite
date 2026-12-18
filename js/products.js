@@ -101,3 +101,7 @@ STICKERS.forEach((s) => (s.page = "stickers.html"));
 // Kept here with the prices so the payment check on the server (netlify/) reads the same numbers as the shop.
 const DELIVERY_FEES = { "Lagos": 3000, "Ogun": 4500, "Oyo": 4500, "FCT (Abuja)": 5000 };   // [placeholder prices]
 const DELIVERY_OTHER = 6000;                                                              // [placeholder price]
+
+// Leave this line as it is: it hands these same lists to the payment check on the server when the site is deployed
+// (netlify/lib/order.mjs reads them as data, never over the internet). Browsers skip it.
+if (typeof module === "object" && module && module.exports) module.exports = { PRODUCTS, STICKERS, SIZES, SIZE_GUIDES, DELIVERY_FEES, DELIVERY_OTHER };

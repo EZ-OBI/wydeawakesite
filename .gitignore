@@ -1,4 +1,5 @@
-# work folders (photos, edits, exports): kept on this computer only
+# work folders (photos, edits, exports): keep them OUTSIDE this folder (a Netlify CLI deploy uploads everything in it);
+# listed here so git never picks them up if they come back
 out/
 final/
 src/

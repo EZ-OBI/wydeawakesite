@@ -3,7 +3,9 @@
      https://<the site's address>/.netlify/functions/paystack-webhook
    It checks the message really came from Paystack (signed with the secret key), asks Paystack again about the
    payment, prices the order from js/products.js, and emails the owner "Paid order ..." or "CHECK order ..."
-   (through ORDER_FORM_ENDPOINT, if set). Every result is also written to the function's log on Netlify. */
+   (through ORDER_FORM_ENDPOINT, if set). Every result is also written to the function's log on Netlify.
+   If the email can't be sent (Formspree down, or its monthly limit used up), it answers Paystack with an error, so
+   Paystack tries again later and the failure shows in Paystack's webhook log and Netlify's function log. */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { checkPayment, summary } from "../lib/order.mjs";
 
@@ -21,17 +23,18 @@ export default async (req) => {
   try { event = JSON.parse(raw); } catch { return new Response("", { status: 400 }); }
   if (event.event !== "charge.success") return new Response("", { status: 200 });
 
-  const reference = event.data?.reference || "";
+  const reference = String(event.data?.reference || "");
   try {
     const result = await checkPayment(reference);   // the message is signed, but Paystack's own record decides
     const note = summary(result, reference);
     console.log("paystack-webhook", JSON.stringify(note));
     if (process.env.ORDER_FORM_ENDPOINT) {
-      await fetch(process.env.ORDER_FORM_ENDPOINT, {
+      const res = await fetch(process.env.ORDER_FORM_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(note),
       });
+      if (!res.ok) throw new Error(`order email not sent: Formspree answered ${res.status}`);
     }
     return new Response("", { status: 200 });
   } catch (err) {
