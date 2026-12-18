@@ -753,6 +753,37 @@ const VERIFY_URL = "/.netlify/functions/verify-payment";
     } finally { btn.disabled = false; }
   });
 
+  // ---------- entrance: the large picture fades in, then the pieces fade in and float up, one after another ----------
+  // Each group waits for its photos, so nothing half-loaded ever shows; pieces further down do the same as they
+  // scroll into view. Skipped for people who ask their device for less motion.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    const loaded = (img) => !img || img.complete ? Promise.resolve()
+      : new Promise((r) => { img.addEventListener("load", r, { once: true }); img.addEventListener("error", r, { once: true }); });
+    const upTo = (ms, p) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);   // a slow photo never holds things up for long
+    const settle = (el) => el.addEventListener("transitionend", function done(e) {
+      if (e.target !== el || e.propertyName !== "opacity") return;
+      el.removeEventListener("transitionend", done); el.classList.remove("enter", "in"); el.style.removeProperty("--d");
+    });
+    const heroImg = $(".hero .slide.is-on");
+    let heroReady = Promise.resolve();
+    if (heroImg && !heroImg.complete) {
+      heroImg.classList.add("enter");
+      heroReady = upTo(2500, loaded(heroImg).then(() => heroImg.decode?.().catch(() => {})))
+        .then(() => { heroImg.classList.add("in"); settle(heroImg); });
+    }
+    const items = $$(".grid .item");
+    const io = new IntersectionObserver((list) => {
+      const group = list.filter((x) => x.isIntersecting).map((x) => x.target);
+      if (!group.length) return;
+      group.forEach((el) => io.unobserve(el));
+      upTo(1800, Promise.all([heroReady, ...group.map((el) => loaded($("img", el)))])).then(() => requestAnimationFrame(() => group.forEach((el, i) => {
+        el.style.setProperty("--d", Math.min(i, 9) * 85 + "ms");
+        el.classList.add("in"); settle(el);
+      })));
+    }, { rootMargin: "0px 0px -4% 0px" });
+    items.forEach((el) => { el.classList.add("enter"); io.observe(el); });
+  }
+
   // ---------- home page slideshow: the photos fade into one another ----------
   const show = $("[data-slides]");
   if (show) {
