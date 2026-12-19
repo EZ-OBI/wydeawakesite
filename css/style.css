@@ -31,6 +31,11 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
+/* page changes: the old page fades into the next one instead of flashing white (browsers that can't, just change page) */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: cubic-bezier(.25, .46, .45, .94); }
+.head { view-transition-name: site-head; }   /* the header stays still while the page under it changes */
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 body { margin: 0; display: flex; flex-direction: column; min-height: 100vh; background: #fff; color: var(--ink); font: 300 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
 main { flex: 1; }
 h1, h2, h3, p { margin: 0; }
@@ -398,7 +403,6 @@ a.add { display: inline-flex; align-items: center; text-decoration: none; }
 /* Shipping method: the chosen area and its fee */
 .co-ship { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 0 18px; border: 1px solid #2f63d8; border-radius: 6px; background: #f4f5fe; font-size: 15px; }
 .co-ship b { font-weight: 600; }
-.co-ship.is-wait { border-color: transparent; background: var(--soft); color: var(--ink-2); font-size: 14px; padding: 14px 18px; }
 .co-opt input { flex: none; }
 /* the checkout answers as it's filled in: the chosen option's fields slide open, a new fee pulses once */
 @media (prefers-reduced-motion: no-preference) {

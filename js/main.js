@@ -80,10 +80,12 @@ const VERIFY_URL = "/api/verify-payment";
   try { localStorage.removeItem("wydeawake-wishlist"); } catch {}   // the old wishlist is gone (the cart does that job)
 
   // ---------- clothing cards ----------
-  const pic = (p, label = "Photo") => p.img ? `<img src="${esc(p.img)}" alt="">` : `<span>${label}</span>`;
+  // every product photo has a half-size copy ("-480.webp") for small spots, so phones load far less
+  const small = (src) => src.replace(/\.webp$/, "-480.webp");
+  const pic = (p, label = "Photo") => p.img ? `<img src="${esc(small(p.img))}" alt="" decoding="async">` : `<span>${label}</span>`;
   const priceHtml = (p) => `<p class="price"><strong>${naira(p.price)}</strong></p>`;
   // the photo frame: the second photo (img2) sits on top, hidden, and fades in when the pointer rests on the piece
-  const photo = (src) => `<img src="${esc(src)}" alt="" width="800" height="1000" loading="lazy" decoding="async">`;
+  const photo = (src) => `<img src="${esc(src)}" srcset="${esc(small(src))} 480w, ${esc(src)} 800w" sizes="(max-width: 760px) 46vw, 25vw" alt="" width="800" height="1000" loading="lazy" decoding="async">`;
   const shots = (p) => p.cycle
     ? `<div class="shots cycle" data-cycle>${[p.img, p.img2, ...(p.more || [])].filter(Boolean).map((src, i) => photo(src).replace("<img ", `<img class="${i ? "" : "is-on"}" `)).join("")}</div>`
     : p.img
@@ -542,11 +544,8 @@ const VERIFY_URL = "/api/verify-payment";
     $("[data-co-delivery]", co).hidden = where !== "out";
     $("[data-co-outfee]", co).textContent = where === "out" && zone ? feeText(zone.fee) : `${fee("lagos")} – ${fee("outside")}`;
     // "Shipping method": the area and its fee, as soon as it is known (a hosted-checkout style box)
-    $("[data-co-shipsec]", co).hidden = !where;
-    const box = $("[data-co-shipbox]", co);
-    box.classList.toggle("is-wait", !zone);
-    box.innerHTML = zone ? `<b>${esc(zone.label)}</b><b>${zone.fee ? naira(zone.fee) + ".00" : "FREE"}</b>`
-      : `<span>Enter your address or choose your state to see the delivery fee (Lagos ${fee("lagos")}, anywhere else ${fee("outside")}).</span>`;
+    $("[data-co-shipsec]", co).hidden = !zone;   // shows once the area is known
+    if (zone) $("[data-co-shipbox]", co).innerHTML = `<b>${esc(zone.label)}</b><b>${zone.fee ? naira(zone.fee) + ".00" : "FREE"}</b>`;
     if (zone && zone.id !== lastZone) $$("[data-co-ship], [data-co-outfee], [data-co-shipbox]", co).forEach((el) => { el.classList.remove("co-pulse"); void el.offsetWidth; el.classList.add("co-pulse"); });
     lastZone = zone?.id || "";
   }
@@ -819,4 +818,30 @@ const VERIFY_URL = "/api/verify-payment";
   }
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
   showCount();
+
+  // a photo's half-size copy is missing (e.g. a new photo added without one): show the full photo instead
+  document.addEventListener("error", (e) => {
+    const img = e.target, url = img.currentSrc || img.src || "";
+    if (img.tagName !== "IMG" || !/-480\.webp$/.test(url)) return;
+    img.removeAttribute("srcset");
+    img.src = url.replace(/-480\.webp$/, ".webp");
+  }, true);
+
+  // ---------- faster page changes ----------
+  // the moment a finger touches a link (or the pointer rests on it), the next page starts downloading,
+  // so it is usually ready by the time the tap or click lands. Only this site's own pages, each once.
+  const fetched = new Set([location.pathname + location.search]);
+  const warm = (e) => {
+    const a = e.target.closest?.("a[href]");
+    if (!a || a.target || a.origin !== location.origin || !/\.html$|\/$/.test(a.pathname)) return;
+    const key = a.pathname + a.search;
+    if (fetched.has(key)) return;
+    fetched.add(key);
+    const link = document.createElement("link");
+    link.rel = "prefetch"; link.href = a.href;
+    document.head.append(link);
+  };
+  document.addEventListener("pointerover", warm, { passive: true });
+  document.addEventListener("touchstart", warm, { passive: true });
+  document.addEventListener("focusin", warm);
 })();

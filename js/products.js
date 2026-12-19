@@ -3,9 +3,11 @@
  id     short unique name (used in the cart), letters, numbers and dashes only
  name   caption under the photo, also used by search
  price  selling price in naira (the owner's real prices, set 2026-12-16)
- img    main photo, 800 x 1000 (4:5), in images/products/
+ img    main photo, 800 x 1000 (4:5), in images/products/, as .webp (a light format), e.g. "images/products/jersey-1.webp".
+        Each .webp photo also has a 480 x 600 copy named with "-480" (jersey-1-480.webp) that phones load instead.
+        If that copy is missing the full photo loads, so nothing breaks; it is just slower on phones.
  img2   second photo (optional): it fades in when the pointer rests on the piece
- more   extra photos for the piece's own page, e.g. ["images/products/jersey-3.jpg"]; the page shows
+ more   extra photos for the piece's own page, e.g. ["images/products/jersey-3.webp"]; the page shows
         4 small photos under the big one (img, img2, then these)
  guide  which size chart in SIZE_GUIDES the piece uses, e.g. "royal-polo"; its sizes become the size boxes.
         Leave it out and the page shows SIZES below and no "Size guide" link
@@ -47,42 +49,42 @@ const SIZE_GUIDES = {
 };
 const PRODUCTS = [
   { id: "see-no-evil-longsleeve", name: "See no evil longsleeve", price: 39000,
-    img: "images/products/see-no-evil-longsleeve-1.jpg", img2: "images/products/see-no-evil-longsleeve-2.jpg",
-    more: ["images/products/see-no-evil-longsleeve-3.jpg", "images/products/see-no-evil-longsleeve-4.jpg"] },
+    img: "images/products/see-no-evil-longsleeve-1.webp", img2: "images/products/see-no-evil-longsleeve-2.webp",
+    more: ["images/products/see-no-evil-longsleeve-3.webp", "images/products/see-no-evil-longsleeve-4.webp"] },
   { id: "regal-bloom-polo-black", name: "Black royal polo", price: 40000, guide: "royal-polo",
-    img: "images/products/regal-bloom-polo-black-1.jpg", img2: "images/products/regal-bloom-polo-black-2.jpg",
-    more: ["images/products/regal-bloom-polo-black-3.jpg"] },
+    img: "images/products/regal-bloom-polo-black-1.webp", img2: "images/products/regal-bloom-polo-black-2.webp",
+    more: ["images/products/regal-bloom-polo-black-3.webp"] },
   { id: "femme-fatale-baby-tee", name: "Femme fatale baby tee", price: 20000, sizes: ["XS", "S", "M", "L", "XL", "2XL"],
-    img: "images/products/femme-fatale-baby-tee-1.jpg", img2: "images/products/femme-fatale-baby-tee-2.jpg",
-    more: ["images/products/femme-fatale-baby-tee-3.jpg"] },
+    img: "images/products/femme-fatale-baby-tee-1.webp", img2: "images/products/femme-fatale-baby-tee-2.webp",
+    more: ["images/products/femme-fatale-baby-tee-3.webp"] },
   { id: "regal-bloom-polo-white", name: "White royal polo", price: 40000, guide: "royal-polo",
-    img: "images/products/regal-bloom-polo-white-1.jpg", img2: "images/products/regal-bloom-polo-white-2.jpg",
-    more: ["images/products/regal-bloom-polo-white-3.jpg", "images/products/regal-bloom-polo-white-4.jpg"] },
+    img: "images/products/regal-bloom-polo-white-1.webp", img2: "images/products/regal-bloom-polo-white-2.webp",
+    more: ["images/products/regal-bloom-polo-white-3.webp", "images/products/regal-bloom-polo-white-4.webp"] },
   { id: "regal-bloom-polo-pink", name: "Regal bloom polo", price: 23000, guide: "regal-bloom-polo", sizes: ["XS", "S", "M", "L", "XL", "2XL"],   // XS has no line in the size chart yet
-    img: "images/products/regal-bloom-polo-pink-1.jpg", img2: "images/products/regal-bloom-polo-pink-2.jpg",
-    more: ["images/products/regal-bloom-polo-pink-3.jpg", "images/products/regal-bloom-polo-pink-4.jpg"] },
+    img: "images/products/regal-bloom-polo-pink-1.webp", img2: "images/products/regal-bloom-polo-pink-2.webp",
+    more: ["images/products/regal-bloom-polo-pink-3.webp", "images/products/regal-bloom-polo-pink-4.webp"] },
   { id: "dont-snooze-tee", name: "Don't snooze tee", price: 25000,
-    img: "images/products/dont-snooze-tee-1.jpg", img2: "images/products/dont-snooze-tee-2.jpg" },
+    img: "images/products/dont-snooze-tee-1.webp", img2: "images/products/dont-snooze-tee-2.webp" },
   { id: "membaz-only-sleeveless", name: "Membaz only sleeveless", price: 30000,
-    img: "images/products/membaz-only-sleeveless-1.jpg", img2: "images/products/membaz-only-sleeveless-2.jpg",
-    more: ["images/products/membaz-only-sleeveless-3.jpg", "images/products/membaz-only-sleeveless-4.jpg"] },
+    img: "images/products/membaz-only-sleeveless-1.webp", img2: "images/products/membaz-only-sleeveless-2.webp",
+    more: ["images/products/membaz-only-sleeveless-3.webp", "images/products/membaz-only-sleeveless-4.webp"] },
   { id: "2swag4ever-sleeveless", name: '"2swag4ever" sleeveless', price: 25000,
-    img: "images/products/2swag4ever-sleeveless-1.jpg" },
+    img: "images/products/2swag4ever-sleeveless-1.webp" },
   { id: "are-you-awake-tee", name: "Are you awake tee", price: 25000,
-    img: "images/products/are-you-awake-tee-2.jpg", img2: "images/products/are-you-awake-tee-1.jpg",
-    more: ["images/products/are-you-awake-tee-3.jpg", "images/products/are-you-awake-tee-4.jpg"] },
+    img: "images/products/are-you-awake-tee-2.webp", img2: "images/products/are-you-awake-tee-1.webp",
+    more: ["images/products/are-you-awake-tee-3.webp", "images/products/are-you-awake-tee-4.webp"] },
   { id: "wydeawake-flag-tee", name: '"Rep the flag" tee', price: 27000,
-    img: "images/products/wydeawake-flag-tee-1.jpg", img2: "images/products/wydeawake-flag-tee-2.jpg",
-    more: ["images/products/wydeawake-flag-tee-3.jpg", "images/products/wydeawake-flag-tee-4.jpg"] },
+    img: "images/products/wydeawake-flag-tee-1.webp", img2: "images/products/wydeawake-flag-tee-2.webp",
+    more: ["images/products/wydeawake-flag-tee-3.webp", "images/products/wydeawake-flag-tee-4.webp"] },
   { id: "2-in-1-tee", name: "2-in-1 tee", price: 33000,
-    img: "images/products/2-in-1-tee-1.jpg", img2: "images/products/2-in-1-tee-2.jpg",
-    more: ["images/products/2-in-1-tee-3.jpg", "images/products/2-in-1-tee-4.jpg"] },
+    img: "images/products/2-in-1-tee-1.webp", img2: "images/products/2-in-1-tee-2.webp",
+    more: ["images/products/2-in-1-tee-3.webp", "images/products/2-in-1-tee-4.webp"] },
   { id: "jersey", name: "Wyde Awake jersey", price: 27000,
-    img: "images/products/jersey-1.jpg", img2: "images/products/jersey-2.jpg",
-    more: ["images/products/jersey-3.jpg"] },
+    img: "images/products/jersey-1.webp", img2: "images/products/jersey-2.webp",
+    more: ["images/products/jersey-3.webp"] },
   { id: "wyde-x-pollo-sticker-pack", name: "Wyde x Pollo sticker pack", price: 9000, sizes: [], page: "stickers.html", cycle: true, at: [226, 280, 493, 613],
-    img: "images/products/sticker-pack-1.jpg", img2: "images/products/sticker-pack-2.jpg",
-    more: ["images/products/sticker-pack-3.jpg", "images/products/sticker-pack-4.jpg", "images/products/sticker-pack-5.jpg", "images/products/sticker-pack-6.jpg"],
+    img: "images/products/sticker-pack-1.webp", img2: "images/products/sticker-pack-2.webp",
+    more: ["images/products/sticker-pack-3.webp", "images/products/sticker-pack-4.webp", "images/products/sticker-pack-5.webp", "images/products/sticker-pack-6.webp"],
     details: ["[How many stickers]", "[Sticker size and finish]"] },
 ];
 
@@ -93,11 +95,11 @@ const PRODUCTS = [
 // fly: where it lands, [centre x, centre y, width, turn in degrees (clockwise)]
 // at:  the box around it when it has landed, [left, top, right, bottom]. Pointing there shows the name and price
 const STICKERS = [
-  { id: "sticker-hooper",    name: "Hooper sticker",      price: 1500, img: "images/products/sticker-pack-2.jpg", art: "images/stickers/hooper.webp",    fly: [584.5, 207.5, 168.9, 4],  at: [500, 119, 669, 296] },
-  { id: "sticker-block-kid", name: "Block kid sticker",   price: 1500, img: "images/products/sticker-pack-3.jpg", art: "images/stickers/block-kid.webp", fly: [87, 450, 102.2, -8],     at: [36, 366, 160, 532] },
-  { id: "sticker-skater",    name: "Skater sticker",      price: 1500, img: "images/products/sticker-pack-4.jpg", art: "images/stickers/skater.webp",    fly: [360, 150.5, 169.6, 0],    at: [276, 74, 443, 226] },
-  { id: "sticker-red-mask",  name: "Red mask sticker",    price: 1500, img: "images/products/sticker-pack-5.jpg", art: "images/stickers/red-mask.webp",  fly: [638.5, 450, 132.1, 8],    at: [573, 365, 702, 534] },
-  { id: "sticker-lounge",    name: "Lounge girl sticker", price: 1500, img: "images/products/sticker-pack-6.jpg", art: "images/stickers/lounge.webp",    fly: [138, 206, 169.5, -4],     at: [54, 130, 222, 280] },
+  { id: "sticker-hooper",    name: "Hooper sticker",      price: 1500, img: "images/products/sticker-pack-2.webp", art: "images/stickers/hooper.webp",    fly: [584.5, 207.5, 168.9, 4],  at: [500, 119, 669, 296] },
+  { id: "sticker-block-kid", name: "Block kid sticker",   price: 1500, img: "images/products/sticker-pack-3.webp", art: "images/stickers/block-kid.webp", fly: [87, 450, 102.2, -8],     at: [36, 366, 160, 532] },
+  { id: "sticker-skater",    name: "Skater sticker",      price: 1500, img: "images/products/sticker-pack-4.webp", art: "images/stickers/skater.webp",    fly: [360, 150.5, 169.6, 0],    at: [276, 74, 443, 226] },
+  { id: "sticker-red-mask",  name: "Red mask sticker",    price: 1500, img: "images/products/sticker-pack-5.webp", art: "images/stickers/red-mask.webp",  fly: [638.5, 450, 132.1, 8],    at: [573, 365, 702, 534] },
+  { id: "sticker-lounge",    name: "Lounge girl sticker", price: 1500, img: "images/products/sticker-pack-6.webp", art: "images/stickers/lounge.webp",    fly: [138, 206, 169.5, -4],     at: [54, 130, 222, 280] },
 ];
 STICKERS.forEach((s) => (s.page = "stickers.html"));
 
