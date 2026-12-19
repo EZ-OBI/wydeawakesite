@@ -5,7 +5,7 @@
  price  selling price in naira (the owner's real prices, set 2026-12-16)
  img    main photo, 800 x 1000 (4:5), in images/products/
  img2   second photo (optional): it fades in when the pointer rests on the piece
- more   extra photos for the piece's own page, e.g. ["images/products/dont-snooze-tee-3.jpg"]; the page shows
+ more   extra photos for the piece's own page, e.g. ["images/products/jersey-3.jpg"]; the page shows
         4 small photos under the big one (img, img2, then these)
  guide  which size chart in SIZE_GUIDES the piece uses, e.g. "royal-polo"; its sizes become the size boxes.
         Leave it out and the page shows SIZES below and no "Size guide" link
@@ -49,18 +49,20 @@ const PRODUCTS = [
   { id: "see-no-evil-longsleeve", name: "See no evil longsleeve", price: 39000,
     img: "images/products/see-no-evil-longsleeve-1.jpg", img2: "images/products/see-no-evil-longsleeve-2.jpg",
     more: ["images/products/see-no-evil-longsleeve-3.jpg", "images/products/see-no-evil-longsleeve-4.jpg"] },
-  { id: "regal-bloom-polo-black", name: "Regal bloom polo (black)", price: 40000, guide: "royal-polo",
+  { id: "regal-bloom-polo-black", name: "Black royal polo", price: 40000, guide: "royal-polo",
     img: "images/products/regal-bloom-polo-black-1.jpg", img2: "images/products/regal-bloom-polo-black-2.jpg",
     more: ["images/products/regal-bloom-polo-black-3.jpg"] },
-  { id: "regal-bloom-polo-white", name: "Regal bloom polo (white)", price: 40000, guide: "royal-polo",
+  { id: "femme-fatale-baby-tee", name: "Femme fatale baby tee", price: 20000,
+    img: "images/products/femme-fatale-baby-tee-1.jpg", img2: "images/products/femme-fatale-baby-tee-2.jpg",
+    more: ["images/products/femme-fatale-baby-tee-3.jpg"] },
+  { id: "regal-bloom-polo-white", name: "White royal polo", price: 40000, guide: "royal-polo",
     img: "images/products/regal-bloom-polo-white-1.jpg", img2: "images/products/regal-bloom-polo-white-2.jpg",
     more: ["images/products/regal-bloom-polo-white-3.jpg", "images/products/regal-bloom-polo-white-4.jpg"] },
   { id: "regal-bloom-polo-pink", name: "Regal bloom polo (pink)", price: 23000, guide: "regal-bloom-polo",
     img: "images/products/regal-bloom-polo-pink-1.jpg", img2: "images/products/regal-bloom-polo-pink-2.jpg",
     more: ["images/products/regal-bloom-polo-pink-3.jpg", "images/products/regal-bloom-polo-pink-4.jpg"] },
   { id: "dont-snooze-tee", name: "Don't snooze tee", price: 25000,
-    img: "images/products/dont-snooze-tee-1.jpg", img2: "images/products/dont-snooze-tee-2.jpg",
-    more: ["images/products/dont-snooze-tee-3.jpg"] },
+    img: "images/products/dont-snooze-tee-1.jpg", img2: "images/products/dont-snooze-tee-2.jpg" },
   { id: "membaz-only-sleeveless", name: "Membaz only sleeveless", price: 30000,
     img: "images/products/membaz-only-sleeveless-1.jpg", img2: "images/products/membaz-only-sleeveless-2.jpg",
     more: ["images/products/membaz-only-sleeveless-3.jpg", "images/products/membaz-only-sleeveless-4.jpg"] },
@@ -75,9 +77,9 @@ const PRODUCTS = [
   { id: "2-in-1-tee", name: "2-in-1 tee", price: 33000,
     img: "images/products/2-in-1-tee-1.jpg", img2: "images/products/2-in-1-tee-2.jpg",
     more: ["images/products/2-in-1-tee-3.jpg", "images/products/2-in-1-tee-4.jpg"] },
-  { id: "jersey", name: "Jersey", price: 27000,
+  { id: "jersey", name: "Wydeawake jersey", price: 27000,
     img: "images/products/jersey-1.jpg", img2: "images/products/jersey-2.jpg",
-    more: ["images/products/jersey-3.jpg", "images/products/jersey-4.jpg"] },
+    more: ["images/products/jersey-3.jpg"] },
   { id: "wyde-x-pollo-sticker-pack", name: "Wyde x Pollo sticker pack", price: 9000, sizes: [], page: "stickers.html", cycle: true, at: [226, 280, 493, 613],
     img: "images/products/sticker-pack-1.jpg", img2: "images/products/sticker-pack-2.jpg",
     more: ["images/products/sticker-pack-3.jpg", "images/products/sticker-pack-4.jpg", "images/products/sticker-pack-5.jpg", "images/products/sticker-pack-6.jpg"],

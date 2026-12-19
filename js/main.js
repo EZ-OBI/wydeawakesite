@@ -163,7 +163,7 @@ const VERIFY_URL = "/api/verify-payment";
       for (let k = 1; k < Math.max(4, photos.length); k++) {
         smalls.push(photos[k]
           ? `<button class="pd-small" type="button" data-spot="${k}" aria-label="Show photo ${k + 1} large">${img(photos[k], 'loading="lazy"')}</button>`
-          : `<div class="pd-small ph" aria-hidden="true"><span>Photo ${k + 1}</span></div>`);
+          : `<div class="pd-small ph" aria-hidden="true"></div>`);
       }
       // the chart reads like the brand's own: one row per measurement, one column per size, in inches
       const guide = chart ? `
