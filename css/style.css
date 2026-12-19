@@ -392,7 +392,22 @@ a.add { display: inline-flex; align-items: center; text-decoration: none; }
 .co-opt + .co-opt { border-top: 1px solid #d9d9d9; }
 .co-opt:has(input:checked) { background: #f6f6f6; box-shadow: inset 0 0 0 1px var(--ink); }
 .co-opt input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
-.co-zone b { margin-left: auto; font-weight: 600; }   /* the fee, on the right */
+.co-zone b { margin-left: auto; font-weight: 600; text-align: right; }   /* the fee, on the right */
+.co-zone span { min-width: 0; }
+.co-zone b { flex: none; }
+/* Shipping method: the chosen area and its fee */
+.co-ship { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 0 18px; border: 1px solid #2f63d8; border-radius: 6px; background: #f4f5fe; font-size: 15px; }
+.co-ship b { font-weight: 600; }
+.co-ship.is-wait { border-color: transparent; background: var(--soft); color: var(--ink-2); font-size: 14px; padding: 14px 18px; }
+.co-opt input { flex: none; }
+/* the checkout answers as it's filled in: the chosen option's fields slide open, a new fee pulses once */
+@media (prefers-reduced-motion: no-preference) {
+  .co-delivery:not([hidden]) { animation: co-open .38s cubic-bezier(.25, .46, .45, .94); }
+  .co-pulse { animation: co-pulse .6s ease; }
+  .co-opt { transition: background-color .2s, box-shadow .2s; }
+}
+@keyframes co-open { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes co-pulse { 40% { opacity: .35; } }
 .co-paybox { border: 1px solid #d9d9d9; border-radius: 6px; overflow: hidden; }
 .co-paybox-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 54px; padding: 10px 16px; border-bottom: 1px solid #d9d9d9; background: #f6f6f6; box-shadow: inset 0 0 0 1px var(--ink); font-size: 15px; }
 .co-paybox-top b { font-weight: 600; }

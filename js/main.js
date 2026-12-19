@@ -502,7 +502,7 @@ const VERIFY_URL = "/api/verify-payment";
   const coForm = co && $("[data-co-form]", co);
   const DKEY = "wydeawake-details";
   const STATES = co ? Object.fromEntries($$("select[name=state] option", co).filter((o) => o.value).map((o) => [o.value, 1])) : {};
-  const KEEP = ["email", "firstname", "lastname", "address", "apt", "city", "state", "postal", "phone"];
+  const KEEP = ["email", "firstname", "lastname", "where", "hall", "address", "apt", "city", "state", "postal", "phone"];
   // delivery areas (js/products.js): which ones suit a state, and how a fee reads
   const zoneOf = (id) => DELIVERY.find((z) => z.id === id);
   const fits = (z, state) => (z.states ? z.states.includes(state) : !z.notStates.includes(state));
@@ -511,10 +511,13 @@ const VERIFY_URL = "/api/verify-payment";
   function coTotals() {
     const rows = [...bag].map(([key, n]) => ({ ...lineOf(key), n }));
     const sub = rows.reduce((t, { p, n }) => t + p.price * n, 0);
-    const f = coForm.elements, state = f.state.value, zone = zoneOf(f.zone.value);
+    // Covenant University, or outside it: then the state decides the fee (Lagos, or anywhere else)
+    const f = coForm.elements, state = f.state.value, where = f.where.value;
+    const zone = where === "cu" ? zoneOf("cu") : where === "out" && state ? DELIVERY.find((z) => !z.place && fits(z, state)) : null;
     const ship = zone ? zone.fee : null;
     return { rows, sub, ship, zone, state, total: sub + (ship || 0) };
   }
+  let lastZone = "";   // the delivery area last shown, so a new fee pulses once
   function renderCheckout() {
     if (!co || orderDone) return;
     const { rows, sub, ship, total } = coTotals();
@@ -530,8 +533,22 @@ const VERIFY_URL = "/api/verify-payment";
     put("[data-co-lines]", lines, "innerHTML");
     put("[data-co-count]", count());
     put("[data-co-sub]", naira(sub));
-    put("[data-co-ship]", ship === null ? "Choose an area" : feeText(ship));
+    put("[data-co-ship]", ship === null ? "Choose where we deliver" : feeText(ship));
     put("[data-co-total]", naira(total));
+    // the form answers as it's filled in: the right fields open, and the fee shows (and pulses) as soon as it's known
+    const where = coForm.elements.where.value, zone = coTotals().zone;
+    const fee = (id) => feeText(zoneOf(id).fee);
+    $("[data-co-cu]", co).hidden = where !== "cu";
+    $("[data-co-delivery]", co).hidden = where !== "out";
+    $("[data-co-outfee]", co).textContent = where === "out" && zone ? feeText(zone.fee) : `${fee("lagos")} – ${fee("outside")}`;
+    // "Shipping method": the area and its fee, as soon as it is known (a hosted-checkout style box)
+    $("[data-co-shipsec]", co).hidden = !where;
+    const box = $("[data-co-shipbox]", co);
+    box.classList.toggle("is-wait", !zone);
+    box.innerHTML = zone ? `<b>${esc(zone.label)}</b><b>${zone.fee ? naira(zone.fee) + ".00" : "FREE"}</b>`
+      : `<span>Enter your address or choose your state to see the delivery fee (Lagos ${fee("lagos")}, anywhere else ${fee("outside")}).</span>`;
+    if (zone && zone.id !== lastZone) $$("[data-co-ship], [data-co-outfee], [data-co-shipbox]", co).forEach((el) => { el.classList.remove("co-pulse"); void el.offsetWidth; el.classList.add("co-pulse"); });
+    lastZone = zone?.id || "";
   }
   if (co) {
     const f = coForm.elements, note = $("[data-co-note]", co);
@@ -540,28 +557,15 @@ const VERIFY_URL = "/api/verify-payment";
       const saved = JSON.parse(localStorage.getItem(DKEY));
       if (saved) { KEEP.forEach((k) => { if (saved[k]) f[k].value = saved[k]; }); f.remember.checked = true; }
     } catch {}
-    // the delivery areas, from js/products.js
-    $("[data-co-zones]", co).innerHTML = DELIVERY.map((z) =>
-      `<label class="co-opt co-zone"><input type="radio" name="zone" value="${esc(z.id)}"><span>${esc(z.label)}</span><b>${feeText(z.fee)}</b></label>`).join("");
-    // the area and the state agree: picking one sets the other
-    let autoCity = false;   // "Ota" was filled in for Covenant University, not typed
-    const onZone = () => {
-      const z = zoneOf(f.zone.value);
-      if (z && !fits(z, f.state.value)) f.state.value = z.states ? z.states[0] : "";
-      if (z?.place && !f.city.value.trim()) { f.city.value = "Ota"; autoCity = true; }   // Covenant University is in Ota
-      else if (!z?.place && autoCity && f.city.value === "Ota") { f.city.value = ""; autoCity = false; }
+    $$("input[name=where]", coForm).forEach((r) => r.addEventListener("change", renderCheckout));
+    f.state.addEventListener("change", renderCheckout);
+    // "Lagos" typed in the address: the address is in Lagos State, so the state (and the Lagos fee) follows
+    const LAGOS = /(^|[^\p{L}])lagos($|[^\p{L}])/iu;
+    const lagosTyped = () => {
+      if (LAGOS.test(`${f.address.value} ${f.apt.value} ${f.city.value}`) && f.state.value !== "Lagos") f.state.value = "Lagos";
       renderCheckout();
     };
-    const onState = () => {
-      const z = zoneOf(f.zone.value), state = f.state.value;
-      if (state && (!z || !fits(z, state))) {
-        const best = DELIVERY.find((d) => !d.place && fits(d, state));
-        if (best) { f.zone.value = best.id; onZone(); return; }
-      }
-      renderCheckout();
-    };
-    $$("input[name=zone]", coForm).forEach((r) => r.addEventListener("change", onZone));
-    f.state.addEventListener("change", onState);
+    ["address", "apt", "city"].forEach((k) => f[k].addEventListener("input", lagosTyped));
     const fresh = (e) => {
       e.target.removeAttribute("aria-invalid");
       const err = e.target.closest("label")?.nextElementSibling;
@@ -617,9 +621,11 @@ const VERIFY_URL = "/api/verify-payment";
       const { rows, sub, ship, total, zone } = coTotals();
       if (!rows.length) return;
       const v = (k) => f[k].value.trim();
+      const cu = f.where.value === "cu";
       const d = {
         email: v("email"), first: v("firstname"), last: v("lastname"), phone: v("phone"),
-        address: v("address"), apt: v("apt"), city: v("city"), state: f.state.value, postal: v("postal"),
+        ...(cu ? { address: `${v("hall")}, Covenant University`, apt: "", city: "Ota", state: "Ogun", postal: "" }
+          : { address: v("address"), apt: v("apt"), city: v("city"), state: f.state.value, postal: v("postal") }),
       };
       d.name = `${d.first} ${d.last}`;
       d.where = [d.address, d.apt, d.city, d.state + (d.postal ? " " + d.postal : "")].filter(Boolean).join(", ");
@@ -633,12 +639,16 @@ const VERIFY_URL = "/api/verify-payment";
       if (!EMAIL.test(d.email) || d.email.length > 120) return bad(f.email, "Enter an email for your receipt.");
       if (!NAME.test(d.first)) return bad(f.firstname, "Enter your first name.");
       if (!NAME.test(d.last)) return bad(f.lastname, "Enter your last name.");
-      if (d.address.length < 5 || /[<>]/.test(d.address + d.apt)) return bad(f.address, zone?.place ? "Enter your hall and room (or where to meet you)." : "Enter your street address.");
-      if (!NAME.test(d.city)) return bad(f.city, "Enter your city or town.");
-      if (!(d.state in STATES)) return bad(f.state, "Choose your state.");
-      if (d.postal && !/^\d{6}$/.test(d.postal)) return bad(f.postal, "Enter a 6-digit postal code, or leave it empty.");
-      if (!zone) return bad($("input[name=zone]", coForm), "Choose a delivery area.");
-      if (!fits(zone, d.state)) return bad(f.state, `${zone.label} delivery is for an address ${zone.states ? "in " + zone.states.join(" or ") : "outside " + zone.notStates.join(" and ")}.`);
+      if (!f.where.value) return bad($("input[name=where]", coForm), "Choose Covenant University or outside it.");
+      if (cu) {
+        if (v("hall").length < 2 || /[<>]/.test(v("hall"))) return bad(f.hall, "Enter your hall and room number.");
+      } else {
+        if (d.address.length < 5 || /[<>]/.test(d.address + d.apt)) return bad(f.address, "Enter your street address.");
+        if (!NAME.test(d.city)) return bad(f.city, "Enter your city or town.");
+        if (!(d.state in STATES)) return bad(f.state, "Choose your state.");
+        if (d.postal && !/^\d{6}$/.test(d.postal)) return bad(f.postal, "Enter a 6-digit postal code, or leave it empty.");
+      }
+      if (!zone || !fits(zone, d.state)) return bad(f.state, "Choose your state.");
       if (!PHONE.test(d.phone.replace(/[\s()-]/g, ""))) return bad(f.phone, "Enter a phone number we can call.");
       say("");
       try {
