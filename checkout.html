@@ -23,7 +23,7 @@
 <body class="co-page">
     <header class="co-head">
     <div class="co-bar">
-      <div class="co-bar-l"><div class="co-in"><a class="co-logo" href="index.html" aria-label="Wydeawake, home"><img src="images/logo-crest.png" alt="" width="249" height="300"></a></div></div>
+      <div class="co-bar-l"><div class="co-in"><a class="co-logo" href="index.html" aria-label="WYDE AWAKE., home"><img src="images/logo-crest.png" alt="" width="249" height="300"></a></div></div>
       <div class="co-bar-r"><div class="co-in"><a class="co-bag" href="cart.html" aria-label="Back to your cart"><svg class="icon bag-w" viewBox="0 0 48 48" aria-hidden="true"><path class="bag-handle" d="M16.9 12C16.9 3.8 31.1 3.8 31.1 12"/><path class="bag-body" d="M6.6 14.6Q6.6 12 9.2 12H38.8Q41.4 12 41.4 14.6V21.4C43 22.6 43.9 24.6 43.9 27C43.9 29.3 42.9 30.9 40.6 31L39.6 41Q39.4 42.8 37.6 42.8H26.2L24 37L21.8 42.8H10.4Q8.6 42.8 8.4 41L7.4 31C5.1 30.9 4.1 29.3 4.1 27C4.1 24.6 5 22.6 6.6 21.4Z"/><path class="bag-line" d="M7.4 31Q24 40.2 40.6 31 M16.9 12L17.5 19.2M31.1 12L30.5 19.2"/><g class="bag-eye"><path d="M7.5 27C13.5 18.6 34.5 18.6 40.5 27C34.5 35.4 13.5 35.4 7.5 27Z"/><path class="bag-glint" d="M24.00 22.00Q24.34 26.17 26.33 24.67Q24.83 26.66 28.60 27.00Q24.83 27.34 26.33 29.33Q24.34 27.83 24.00 32.00Q23.66 27.83 21.67 29.33Q23.17 27.34 19.40 27.00Q23.17 26.66 21.67 24.67Q23.66 26.17 24.00 22.00Z M10.6 27L13.9 24.6V29.4Z M37.4 27L34.1 24.6V29.4Z"/></g></svg><b data-bag-count>0</b></a></div></div>
     </div>
   </header>
@@ -42,7 +42,7 @@
             <ul class="co-lines" data-co-lines></ul>
             <dl class="co-totals">
               <dt>Subtotal · <span data-co-count>0</span> items</dt><dd data-co-sub>₦0</dd>
-              <dt>Shipping</dt><dd data-co-ship>Enter your state</dd>
+              <dt>Delivery</dt><dd data-co-ship>Choose an area</dd>
               <dt class="total">Total</dt><dd class="total"><small>NGN</small> <b data-co-total>₦0</b></dd>
             </dl>
           </div>
@@ -51,14 +51,9 @@
           <section class="co-sec">
             <h2>Contact</h2>
             <label class="fl"><input name="email" type="email" autocomplete="email" maxlength="120" placeholder=" " required><span>Email</span></label>
-            <label class="co-check"><input type="checkbox" name="news" checked><span>Email me with news and offers</span></label>
           </section>
           <section class="co-sec">
             <h2>Delivery</h2>
-            <div class="co-choice" role="radiogroup" aria-label="How you get your order">
-              <label class="co-opt"><input type="radio" name="method" value="delivery" checked><span>Ship</span></label>
-              <label class="co-opt"><input type="radio" name="method" value="pickup"><span>Pick up</span></label>
-            </div>
             <label class="fl fl-sel"><select name="country" autocomplete="country"><option>Nigeria</option></select><span>Country/Region</span></label>
             <div class="co-two">
               <label class="fl"><input name="firstname" autocomplete="given-name" maxlength="40" placeholder=" " required><span>First name</span></label>
@@ -73,16 +68,12 @@
                 <label class="fl"><input name="postal" autocomplete="postal-code" inputmode="numeric" maxlength="10" placeholder=" "><span>Postal code (optional)</span></label>
               </div>
             </div>
-            <div class="co-pickup" data-co-pickup hidden>
-              <p><b>Pick up from:</b> [Store address, area, city]</p>
-              <p class="co-hint">Free. [Opening days and hours]. We'll message you when your order is ready.</p>
-            </div>
             <label class="fl"><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder=" " required><span>Phone</span></label>
             <label class="co-check"><input type="checkbox" name="remember"><span>Save this information for next time (only on your own phone or computer)</span></label>
           </section>
           <section class="co-sec" data-co-shipsec>
-            <h3>Shipping method</h3>
-            <div class="co-ship" data-co-shipbox></div>
+            <h3>Delivery area</h3>
+            <div class="co-choice" role="radiogroup" aria-label="Delivery area" data-co-zones></div>
           </section>
           <section class="co-sec">
             <h2>Payment</h2>
@@ -100,7 +91,7 @@
           <ul class="co-lines" data-co-lines></ul>
           <dl class="co-totals">
             <dt>Subtotal · <span data-co-count>0</span> items</dt><dd data-co-sub>₦0</dd>
-            <dt>Shipping</dt><dd data-co-ship>Enter your state</dd>
+            <dt>Delivery</dt><dd data-co-ship>Choose an area</dd>
             <dt class="total">Total</dt><dd class="total"><small>NGN</small> <b data-co-total>₦0</b></dd>
           </dl>
         </div></aside>

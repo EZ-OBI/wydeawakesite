@@ -6,7 +6,7 @@
    OWNER_EMAIL    used while FORM_ENDPOINT is empty: "Send" opens the shopper's email app with the
                   message ready to go to this address. */
 const FORM_ENDPOINT = "";
-const OWNER_EMAIL = "hello@wydeawake.com";   // [placeholder: the client's real email]
+const OWNER_EMAIL = "itstemiloluwaojo@gmail.com";
 
 /* CHECKOUT (checkout.html): payment and delivery.
    PAYSTACK_PUBLIC_KEY  the client's PUBLIC key from the Paystack dashboard ("pk_live_..." or "pk_test_..." to try it).
@@ -17,7 +17,7 @@ const OWNER_EMAIL = "hello@wydeawake.com";   // [placeholder: the client's real 
                         payment went through and whether the amount matches the real prices in js/products.js.
                         Until the site is on Netlify with the secret key set (see OWNER-GUIDE.md) the check can't run:
                         the shopper is then told the order is in and the payment is being confirmed.
-   Delivery fees are in js/products.js (DELIVERY_FEES), next to the prices. */
+   Delivery areas and fees are in js/products.js (DELIVERY), next to the prices. */
 const PAYSTACK_PUBLIC_KEY = "";
 const VERIFY_URL = "/api/verify-payment";
 
@@ -160,10 +160,8 @@ const VERIFY_URL = "/api/verify-payment";
       const order = photos.map((_, i) => i);                     // which photo sits in each spot (spot 0 is the big one)
       const img = (src, attrs = "") => `<img src="${esc(src)}" alt="" width="800" height="1000" decoding="async" ${attrs}>`;
       const smalls = [];
-      for (let k = 1; k < Math.max(4, photos.length); k++) {
-        smalls.push(photos[k]
-          ? `<button class="pd-small" type="button" data-spot="${k}" aria-label="Show photo ${k + 1} large">${img(photos[k], 'loading="lazy"')}</button>`
-          : `<div class="pd-small ph" aria-hidden="true"></div>`);
+      for (let k = 1; k < photos.length; k++) {                    // only real photos: no empty spots
+        smalls.push(`<button class="pd-small" type="button" data-spot="${k}" aria-label="Show photo ${k + 1} large">${img(photos[k], 'loading="lazy"')}</button>`);
       }
       // the chart reads like the brand's own: one row per measurement, one column per size, in inches
       const guide = chart ? `
@@ -176,7 +174,7 @@ const VERIFY_URL = "/api/verify-payment";
           <p class="pd-guide-note">Measurements of the garment, in inches. "Round" means all the way around.</p>
         </dialog>` : "";
       pd.innerHTML = `
-        <div class="pd-gallery">
+        <div class="pd-gallery${photos.length > 1 ? "" : " solo"}">
           <div class="pd-main" role="img" aria-label="${esc(p.name)}">${photos.map((src, i) => img(src, `class="${i ? "" : "is-on"}" data-big="${i}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}`)).join("")}</div>
           ${smalls.join("")}
         </div>
@@ -201,6 +199,17 @@ const VERIFY_URL = "/api/verify-payment";
           ${p.details && p.details.length ? `<ul class="pd-details">${p.details.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
         </div>
         ${guide}`;
+      // a long word in the name (e.g. "2swag4ever") would break mid-word: shrink that title until every word fits
+      const h1 = $(".pd-info h1", pd);
+      const fitTitle = () => {
+        h1.style.fontSize = ""; h1.style.overflowWrap = "normal";
+        let size = parseFloat(getComputedStyle(h1).fontSize);
+        while (h1.scrollWidth > h1.clientWidth + 1 && size > 20) h1.style.fontSize = `${--size}px`;
+        h1.style.overflowWrap = "";
+      };
+      fitTitle();
+      addEventListener("resize", fitTitle);
+      document.fonts?.ready.then(fitTitle);
       const form = $("[data-pd-form]", pd), qty = form.elements.qty, msg = $("[data-pd-msg]", pd);
       const bigs = $$("[data-big]", pd), dialog = $("[data-guide]", pd);
       // a small photo and the big one trade places: the big spot crossfades, the small spot fades in its new photo
@@ -486,7 +495,7 @@ const VERIFY_URL = "/api/verify-payment";
     save(); showCount(); renderCart();
   }));
 
-  // ---------- checkout page: contact, delivery (or pickup), shipping, then pay online ----------
+  // ---------- checkout page: contact, delivery address, delivery area, then pay online ----------
   // Two columns like a hosted shop checkout: the form on the left, the order on the right (on phones the order is a
   // bar at the top that opens). "Save this information for next time" keeps the details in this browser only.
   const co = $("[data-co]");
@@ -494,17 +503,21 @@ const VERIFY_URL = "/api/verify-payment";
   const DKEY = "wydeawake-details";
   const STATES = co ? Object.fromEntries($$("select[name=state] option", co).filter((o) => o.value).map((o) => [o.value, 1])) : {};
   const KEEP = ["email", "firstname", "lastname", "address", "apt", "city", "state", "postal", "phone"];
+  // delivery areas (js/products.js): which ones suit a state, and how a fee reads
+  const zoneOf = (id) => DELIVERY.find((z) => z.id === id);
+  const fits = (z, state) => (z.states ? z.states.includes(state) : !z.notStates.includes(state));
+  const feeText = (n) => (n ? naira(n) : "FREE");
   let orderDone = false;
   function coTotals() {
     const rows = [...bag].map(([key, n]) => ({ ...lineOf(key), n }));
     const sub = rows.reduce((t, { p, n }) => t + p.price * n, 0);
-    const f = coForm.elements, pickup = f.method.value === "pickup", state = f.state.value;
-    const ship = pickup ? 0 : state ? (DELIVERY_FEES[state] ?? DELIVERY_OTHER) : null;
-    return { rows, sub, ship, pickup, state, total: sub + (ship || 0) };
+    const f = coForm.elements, state = f.state.value, zone = zoneOf(f.zone.value);
+    const ship = zone ? zone.fee : null;
+    return { rows, sub, ship, zone, state, total: sub + (ship || 0) };
   }
   function renderCheckout() {
     if (!co || orderDone) return;
-    const { rows, sub, ship, pickup, state, total } = coTotals();
+    const { rows, sub, ship, total } = coTotals();
     $("[data-co-empty]", co).hidden = !!rows.length;
     coForm.hidden = !rows.length;
     const lines = rows.map(({ p, size, n }) => `
@@ -517,12 +530,8 @@ const VERIFY_URL = "/api/verify-payment";
     put("[data-co-lines]", lines, "innerHTML");
     put("[data-co-count]", count());
     put("[data-co-sub]", naira(sub));
-    put("[data-co-ship]", pickup ? "Free" : ship === null ? "Enter your state" : naira(ship));
+    put("[data-co-ship]", ship === null ? "Choose an area" : feeText(ship));
     put("[data-co-total]", naira(total));
-    $("[data-co-shipsec]", co).hidden = pickup;
-    $("[data-co-shipbox]", co).innerHTML = ship === null
-      ? `<p class="co-ship-wait">Choose your state above to see the delivery fee.</p>`
-      : `<span><b>Standard delivery</b><small>To ${esc(state)}</small></span><b>${naira(ship)}</b>`;
   }
   if (co) {
     const f = coForm.elements, note = $("[data-co-note]", co);
@@ -531,14 +540,28 @@ const VERIFY_URL = "/api/verify-payment";
       const saved = JSON.parse(localStorage.getItem(DKEY));
       if (saved) { KEEP.forEach((k) => { if (saved[k]) f[k].value = saved[k]; }); f.remember.checked = true; }
     } catch {}
-    const showMethod = () => {
-      const pickup = f.method.value === "pickup";
-      $("[data-co-delivery]", co).hidden = pickup;
-      $("[data-co-pickup]", co).hidden = !pickup;
+    // the delivery areas, from js/products.js
+    $("[data-co-zones]", co).innerHTML = DELIVERY.map((z) =>
+      `<label class="co-opt co-zone"><input type="radio" name="zone" value="${esc(z.id)}"><span>${esc(z.label)}</span><b>${feeText(z.fee)}</b></label>`).join("");
+    // the area and the state agree: picking one sets the other
+    let autoCity = false;   // "Ota" was filled in for Covenant University, not typed
+    const onZone = () => {
+      const z = zoneOf(f.zone.value);
+      if (z && !fits(z, f.state.value)) f.state.value = z.states ? z.states[0] : "";
+      if (z?.place && !f.city.value.trim()) { f.city.value = "Ota"; autoCity = true; }   // Covenant University is in Ota
+      else if (!z?.place && autoCity && f.city.value === "Ota") { f.city.value = ""; autoCity = false; }
       renderCheckout();
     };
-    $$("input[name=method]", coForm).forEach((r) => r.addEventListener("change", showMethod));
-    f.state.addEventListener("change", renderCheckout);
+    const onState = () => {
+      const z = zoneOf(f.zone.value), state = f.state.value;
+      if (state && (!z || !fits(z, state))) {
+        const best = DELIVERY.find((d) => !d.place && fits(d, state));
+        if (best) { f.zone.value = best.id; onZone(); return; }
+      }
+      renderCheckout();
+    };
+    $$("input[name=zone]", coForm).forEach((r) => r.addEventListener("change", onZone));
+    f.state.addEventListener("change", onState);
     const fresh = (e) => {
       e.target.removeAttribute("aria-invalid");
       const err = e.target.closest("label")?.nextElementSibling;
@@ -555,9 +578,7 @@ const VERIFY_URL = "/api/verify-payment";
       $("[data-done-title]", co).textContent = `Thank you, ${d.first}!`;
       $("[data-done-ref]", co).textContent = ref;
       $("[data-done-email]", co).textContent = d.email;
-      $("[data-done-how]", co).textContent = d.pickup
-        ? "We'll message you on " + d.phone + " when it's ready to pick up."
-        : `We'll deliver to ${d.where}, and call ${d.phone} before we arrive.`;
+      $("[data-done-how]", co).textContent = `We'll deliver to ${d.where}, and call ${d.phone} before we arrive.`;
       $("[data-done-test]", co).hidden = !!PAYSTACK_PUBLIC_KEY;
       $("[data-done-pending]", co).hidden = paid !== "unknown";   // not confirmed yet: say so, don't claim it
       $("[data-co-done]", co).hidden = false;
@@ -593,11 +614,11 @@ const VERIFY_URL = "/api/verify-payment";
       e.preventDefault();
       $$("[aria-invalid]", coForm).forEach((el) => el.removeAttribute("aria-invalid"));
       $$(".co-err", coForm).forEach((el) => el.remove());
-      const { rows, sub, ship, total, pickup } = coTotals();
+      const { rows, sub, ship, total, zone } = coTotals();
       if (!rows.length) return;
       const v = (k) => f[k].value.trim();
       const d = {
-        email: v("email"), first: v("firstname"), last: v("lastname"), phone: v("phone"), pickup, news: f.news.checked,
+        email: v("email"), first: v("firstname"), last: v("lastname"), phone: v("phone"),
         address: v("address"), apt: v("apt"), city: v("city"), state: f.state.value, postal: v("postal"),
       };
       d.name = `${d.first} ${d.last}`;
@@ -612,12 +633,12 @@ const VERIFY_URL = "/api/verify-payment";
       if (!EMAIL.test(d.email) || d.email.length > 120) return bad(f.email, "Enter an email for your receipt.");
       if (!NAME.test(d.first)) return bad(f.firstname, "Enter your first name.");
       if (!NAME.test(d.last)) return bad(f.lastname, "Enter your last name.");
-      if (!pickup) {
-        if (d.address.length < 5 || /[<>]/.test(d.address + d.apt)) return bad(f.address, "Enter your street address.");
-        if (!NAME.test(d.city)) return bad(f.city, "Enter your city or town.");
-        if (!(d.state in STATES)) return bad(f.state, "Choose your state.");
-        if (d.postal && !/^\d{6}$/.test(d.postal)) return bad(f.postal, "Enter a 6-digit postal code, or leave it empty.");
-      }
+      if (d.address.length < 5 || /[<>]/.test(d.address + d.apt)) return bad(f.address, zone?.place ? "Enter your hall and room (or where to meet you)." : "Enter your street address.");
+      if (!NAME.test(d.city)) return bad(f.city, "Enter your city or town.");
+      if (!(d.state in STATES)) return bad(f.state, "Choose your state.");
+      if (d.postal && !/^\d{6}$/.test(d.postal)) return bad(f.postal, "Enter a 6-digit postal code, or leave it empty.");
+      if (!zone) return bad($("input[name=zone]", coForm), "Choose a delivery area.");
+      if (!fits(zone, d.state)) return bad(f.state, `${zone.label} delivery is for an address ${zone.states ? "in " + zone.states.join(" or ") : "outside " + zone.notStates.join(" and ")}.`);
       if (!PHONE.test(d.phone.replace(/[\s()-]/g, ""))) return bad(f.phone, "Enter a phone number we can call.");
       say("");
       try {
@@ -636,16 +657,15 @@ const VERIFY_URL = "/api/verify-payment";
         key: PAYSTACK_PUBLIC_KEY, email: d.email, amount: total * 100, currency: "NGN", ref,
         metadata: {
           // what the server check prices again from js/products.js (it never trusts the amount sent from here)
-          order: { items: rows.map(({ id, size, n }) => [id, size, n]), method: pickup ? "pickup" : "delivery", state: pickup ? "" : d.state },
+          order: { items: rows.map(({ id, size, n }) => [id, size, n]), zone: zone.id, state: d.state },
           custom_fields: [
             { display_name: "Name", variable_name: "name", value: d.name },
             { display_name: "Phone", variable_name: "phone", value: d.phone },
             { display_name: "Items", variable_name: "items", value: items },
             { display_name: "Items total", variable_name: "subtotal", value: naira(sub) },
-            { display_name: "Delivery fee", variable_name: "delivery_fee", value: pickup ? "Free (pickup)" : naira(ship) },
+            { display_name: "Delivery fee", variable_name: "delivery_fee", value: `${feeText(ship)} (${zone.label})` },
             { display_name: "Order total", variable_name: "order_total", value: naira(total) },
-            { display_name: "Delivery", variable_name: "delivery", value: pickup ? "Pickup" : d.where },
-            { display_name: "News and offers", variable_name: "news", value: d.news ? "Yes" : "No" },
+            { display_name: "Delivery", variable_name: "delivery", value: d.where },
           ],
         },
         callback: () => {
@@ -659,7 +679,7 @@ const VERIFY_URL = "/api/verify-payment";
         onClose: () => { btn.disabled = false; say("Payment closed. Your order is still here when you're ready."); },
       }).openIframe();
     });
-    showMethod();
+    renderCheckout();
   }
 
   // the pop-up opens while the pointer (or keyboard focus) is on the cart icon or the pop-up itself;

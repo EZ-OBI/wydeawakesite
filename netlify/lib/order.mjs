@@ -17,12 +17,15 @@ const naira = (n) => "₦" + n.toLocaleString("en-NG");
 export const STATES = ["Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta",
   "Ebonyi", "Edo", "Ekiti", "Enugu", "FCT (Abuja)", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara",
   "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"];
-const feeFor = (state) => (Object.hasOwn(shop.DELIVERY_FEES, state) ? shop.DELIVERY_FEES[state] : shop.DELIVERY_OTHER);
+// delivery areas (js/products.js): which suit a state, and the usual fee for an address in a state
+const zoneOf = (id) => shop.DELIVERY.find((z) => z.id === id);
+const fits = (z, state) => (z.states ? z.states.includes(state) : !z.notStates.includes(state));
+const feeFor = (state) => Math.min(...shop.DELIVERY.filter((z) => !z.place && fits(z, state)).map((z) => z.fee));
 const reEsc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // the words that name each state in an address ("FCT (Abuja)" is also written "Abuja" or "FCT")
 const STATE_WORDS = STATES.map((s) => [s, s === "FCT (Abuja)" ? ["FCT", "Abuja"] : [s]]);
 
-// the order the checkout page sent: { items: [[id, size, quantity], ...], method: "delivery" | "pickup", state }
+// the order the checkout page sent: { items: [[id, size, quantity], ...], zone: a DELIVERY id, state }
 export function priceOrder(order) {
   if (!order || !Array.isArray(order.items) || !order.items.length || order.items.length > 50) return { ok: false, why: "no items" };
   const lines = [];
@@ -34,11 +37,13 @@ export function priceOrder(order) {
     if (typeof size !== "string" || (size !== "" && !sizesOf(p).includes(size))) return { ok: false, why: `bad size for ${p.name}` };
     lines.push({ name: p.name, size, n, price: p.price });
   }
-  const pickup = order.method === "pickup";
-  if (!pickup && !STATES.includes(order.state)) return { ok: false, why: "no such state" };
+  if (!STATES.includes(order.state)) return { ok: false, why: "no such state" };
+  const zone = zoneOf(order.zone);
+  if (!zone) return { ok: false, why: "no such delivery area" };
+  if (!fits(zone, order.state)) return { ok: false, why: `${zone.label} delivery to an address in ${order.state}` };
   const items = lines.reduce((t, l) => t + l.price * l.n, 0);
-  const delivery = pickup ? 0 : feeFor(order.state);
-  return { ok: true, lines, items, delivery, pickup, state: pickup ? "" : order.state, total: items + delivery };
+  const delivery = zone.fee;
+  return { ok: true, lines, items, delivery, zone, state: order.state, total: items + delivery };
 }
 
 // what the shopper typed at checkout, sent along with the payment (custom_fields)
@@ -53,16 +58,18 @@ const fieldOf = (meta, name) => {
 //  - If the rest of the address names another state with a higher fee ("Kano" with the Lagos fee), the owner is asked
 //    to look again before sending. (A street can share a state's name, so this only asks; it doesn't refuse.)
 export function addressCheck(where, priced) {
-  if (!priced?.ok || priced.pickup) return { tampered: false, warning: "" };
+  if (!priced?.ok) return { tampered: false, warning: "" };
   const end = new RegExp(`,\\s*${reEsc(priced.state)}(\\s+\\d{6})?$`);
   if (!end.test(where)) return { tampered: true, warning: "" };
   const before = where.replace(end, "");
   const other = STATE_WORDS.find(([s, words]) => s !== priced.state && feeFor(s) > priced.delivery
     && words.some((w) => new RegExp(`(^|[^\\p{L}])${reEsc(w)}($|[^\\p{L}])`, "iu").test(before)));
-  return {
-    tampered: false,
-    warning: other ? `the address mentions ${other[0]} (delivery ${naira(feeFor(other[0]))}) while the fee charged was for ${priced.state} (${naira(priced.delivery)})` : "",
-  };
+  const charged = `${priced.zone.label} (${priced.delivery ? naira(priced.delivery) : "FREE"})`;
+  let warning = other ? `the address mentions ${other[0]} (delivery ${naira(feeFor(other[0]))}) while the fee charged was for ${charged}` : "";
+  // a single place (Covenant University): the address should say so
+  if (!warning && priced.zone.place && !/covenant|\bCU\b/i.test(before))
+    warning = `the free ${priced.zone.label} delivery was chosen, but the address doesn't mention Covenant University`;
+  return { tampered: false, warning };
 }
 
 // Paystack references made by the checkout page: WA- and 8 letters or numbers (older test orders used 6)
@@ -112,8 +119,8 @@ export function summary(result, reference) {
     "Paid to Paystack": tx ? `${tx.currency} ${naira(tx.amount / 100)}` : "",
     "Should have paid": priced?.ok ? naira(priced.total) : "",
     Items: priced?.ok ? priced.lines.map((l) => `${l.name}${l.size ? ` (${l.size})` : ""} x${l.n} @ ${naira(l.price)}`).join("; ") : "",
-    Delivery: priced?.ok ? (priced.pickup ? "Pickup (free)" : field("delivery")) : field("delivery"),
-    "Delivery fee": priced?.ok ? (priced.pickup ? "None (pickup)" : `${naira(priced.delivery)}, charged for ${priced.state}`) : "",
+    Delivery: field("delivery"),
+    "Delivery fee": priced?.ok ? `${priced.delivery ? naira(priced.delivery) : "FREE"}, charged for ${priced.zone.label}` : "",
     Name: field("name"),
     Phone: field("phone"),
     Email: tx?.customer?.email || "",

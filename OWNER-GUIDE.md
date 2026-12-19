@@ -8,11 +8,11 @@ Do these checks for every order, before anything leaves the shop.
 
 1. **Read the order email, but don't trust it on its own.** Once the payment check is set up (part 3), every payment sends you an email. It tells you an order came in; it is **not proof of payment**, because anyone can send an email that looks exactly like it.
    - **"Paid order WA-…"**: the server saw the full, correct price in Paystack. Still do step 2 before you pack it.
-   - **"CHECK order WA-…"**: do NOT send it yet. Either the amount paid doesn't match the prices, the order looks wrong, or the address names a different state from the one the delivery fee was charged for. Look it up in Paystack, and contact the shopper if needed.
+   - **"CHECK order WA-…"**: do NOT send it yet. Either the amount paid doesn't match the prices, the order looks wrong, or the address doesn't match the delivery area that was charged (for example free COVENANT UNIVERSITY delivery with an address somewhere else). Look it up in Paystack, and contact the shopper if needed.
 2. **Open the payment in the Paystack dashboard** (Transactions, search the order number) and check that:
    - the status is **Success** (not Pending, Failed or Abandoned);
    - **Order total** in the order details equals the amount Paystack received. Each item is listed with its price (for example "x1 @ ₦23,000"), so a changed total is easy to spot;
-   - the **delivery address is in the state the delivery fee was charged for**. The email shows it as "Delivery fee: ₦3,000, charged for Lagos". A Kano address with the Lagos fee means the shopper underpaid for delivery;
+   - the **delivery address is in the area the delivery fee was charged for**. The email shows it as "Delivery fee: ₦5,000, charged for LAGOS". The areas are COVENANT UNIVERSITY (free), LAGOS (₦5,000) and OUTSIDE LAGOS (₦8,000). A Kano address with the LAGOS fee, or an address outside Covenant University with the free delivery, means the shopper underpaid for delivery;
    - the money shows in your balance or in the next settlement.
    **If an order email has no matching payment in Paystack, it is fake. Don't send anything.**
 3. **Never trust a screenshot, a forwarded receipt or a "debit alert"** from a shopper. Only Paystack's own dashboard counts.

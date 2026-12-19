@@ -14,7 +14,7 @@
  page   its own page in place of product.html (the sticker pack uses stickers.html)
  details  bullet points on the piece's page, e.g. ["Screen printed", "100% cotton", "Boxy fit"]; leave it out and nothing shows
 */
-const SIZES = ["S", "M", "L", "XL"];   // PLACEHOLDER sizes: put in the real ones
+const SIZES = ["S", "M", "L", "XL", "2XL"];   // sizes for any piece without its own "sizes" or size chart
 // size charts (from the brand's size guide images), in inches. "Round" = measured all the way around
 const SIZE_GUIDES = {
   // black royal polo and white royal polo (the same chart)
@@ -52,13 +52,13 @@ const PRODUCTS = [
   { id: "regal-bloom-polo-black", name: "Black royal polo", price: 40000, guide: "royal-polo",
     img: "images/products/regal-bloom-polo-black-1.jpg", img2: "images/products/regal-bloom-polo-black-2.jpg",
     more: ["images/products/regal-bloom-polo-black-3.jpg"] },
-  { id: "femme-fatale-baby-tee", name: "Femme fatale baby tee", price: 20000,
+  { id: "femme-fatale-baby-tee", name: "Femme fatale baby tee", price: 20000, sizes: ["XS", "S", "M", "L", "XL", "2XL"],
     img: "images/products/femme-fatale-baby-tee-1.jpg", img2: "images/products/femme-fatale-baby-tee-2.jpg",
     more: ["images/products/femme-fatale-baby-tee-3.jpg"] },
   { id: "regal-bloom-polo-white", name: "White royal polo", price: 40000, guide: "royal-polo",
     img: "images/products/regal-bloom-polo-white-1.jpg", img2: "images/products/regal-bloom-polo-white-2.jpg",
     more: ["images/products/regal-bloom-polo-white-3.jpg", "images/products/regal-bloom-polo-white-4.jpg"] },
-  { id: "regal-bloom-polo-pink", name: "Regal bloom polo (pink)", price: 23000, guide: "regal-bloom-polo",
+  { id: "regal-bloom-polo-pink", name: "Regal bloom polo", price: 23000, guide: "regal-bloom-polo", sizes: ["XS", "S", "M", "L", "XL", "2XL"],   // XS has no line in the size chart yet
     img: "images/products/regal-bloom-polo-pink-1.jpg", img2: "images/products/regal-bloom-polo-pink-2.jpg",
     more: ["images/products/regal-bloom-polo-pink-3.jpg", "images/products/regal-bloom-polo-pink-4.jpg"] },
   { id: "dont-snooze-tee", name: "Don't snooze tee", price: 25000,
@@ -77,7 +77,7 @@ const PRODUCTS = [
   { id: "2-in-1-tee", name: "2-in-1 tee", price: 33000,
     img: "images/products/2-in-1-tee-1.jpg", img2: "images/products/2-in-1-tee-2.jpg",
     more: ["images/products/2-in-1-tee-3.jpg", "images/products/2-in-1-tee-4.jpg"] },
-  { id: "jersey", name: "Wydeawake jersey", price: 27000,
+  { id: "jersey", name: "Wyde Awake jersey", price: 27000,
     img: "images/products/jersey-1.jpg", img2: "images/products/jersey-2.jpg",
     more: ["images/products/jersey-3.jpg"] },
   { id: "wyde-x-pollo-sticker-pack", name: "Wyde x Pollo sticker pack", price: 9000, sizes: [], page: "stickers.html", cycle: true, at: [226, 280, 493, 613],
@@ -101,11 +101,17 @@ const STICKERS = [
 ];
 STICKERS.forEach((s) => (s.page = "stickers.html"));
 
-// DELIVERY: naira per state; any state not listed pays DELIVERY_OTHER. Pickup is free.
+// DELIVERY: the areas shown at checkout (in this order), each with its fee in naira. There is no pickup.
+//   states     the area is only for an address in one of these states
+//   notStates  the area is for any state except these
+//   place      a single place inside a state (not the whole state): the shopper has to pick it themselves
 // Kept here with the prices so the payment check on the server (netlify/) reads the same numbers as the shop.
-const DELIVERY_FEES = { "Lagos": 3000, "Ogun": 4500, "Oyo": 4500, "FCT (Abuja)": 5000 };   // [placeholder prices]
-const DELIVERY_OTHER = 6000;                                                              // [placeholder price]
+const DELIVERY = [
+  { id: "cu",      label: "COVENANT UNIVERSITY", fee: 0,    states: ["Ogun"], place: true },
+  { id: "lagos",   label: "LAGOS",               fee: 5000, states: ["Lagos"] },
+  { id: "outside", label: "OUTSIDE LAGOS",       fee: 8000, notStates: ["Lagos"] },
+];
 
 // Leave this line as it is: it hands these same lists to the payment check on the server when the site is deployed
 // (netlify/lib/order.mjs reads them as data, never over the internet). Browsers skip it.
-if (typeof module === "object" && module && module.exports) module.exports = { PRODUCTS, STICKERS, SIZES, SIZE_GUIDES, DELIVERY_FEES, DELIVERY_OTHER };
+if (typeof module === "object" && module && module.exports) module.exports = { PRODUCTS, STICKERS, SIZES, SIZE_GUIDES, DELIVERY };
